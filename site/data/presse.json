@@ -1,0 +1,8 @@
+{
+  "articles": [
+    {"commune": "Optevoz", "sujet": "carriere", "date": "2024-08-15", "source": "Dauphiné Libéré (démo)", "titre": "Extension de carrière : la commune d'Optevoz dit non", "url": "", "note": "Article de démonstration : daté, il se range automatiquement dans la frise."},
+    {"commune": "Optevoz", "sujet": "salle", "date": "2023-04-10", "source": "Le Dauphiné (démo)", "titre": "Une nouvelle salle des fêtes inscrite au budget 2023", "url": "", "note": "Rattaché au sujet et daté : il s'insère entre les délibérations."},
+    {"commune": "Optevoz", "sujet": "enr", "date": "2024-11-02", "source": "France Bleu Isère (démo)", "titre": "Zones d'accélération des énergies renouvelables : le vote des communes", "url": "", "note": "Les articles enrichissent la frise au même titre que les délibérations."},
+    {"commune": "Morestel", "sujet": "m-photo", "date": "2026-03-05", "source": "Balcons du Dauphiné (démo)", "titre": "Une centrale solaire pour l'ancienne carrière de Morestel", "url": "https://www.balconsdudauphine.fr/app/uploads/2026/03/del036-2026annexe2contrat-engagement.pdf", "note": "La presse ou les publications intercommunautaires complètent la frise du sujet."}
+  ]
+}

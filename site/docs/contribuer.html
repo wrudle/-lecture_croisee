@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contribuer — conjuguer</title><link rel="stylesheet" href="../style.css"></head><body>
+<header><div class="conteneur barre"><a class="logo" href="../index.html">conjuguer<span class="sous">lire les conseils municipaux en travers du temps</span></a></div></header>
+<main class="conteneur etroit">
+<h1>Comment ajouter un compte rendu ?</h1>
+<p class="intro">Le site n'est jamais édité à la main : il est fabriqué à partir de données. Ajouter un compte rendu = ajouter des données, tout le reste s'agglomère seul.</p>
+<h2>Les 4 étapes</h2>
+<ol>
+<li><strong>Dépôt du PDF</strong> (manuel) : téléchargez le compte rendu depuis le site de la commune (ou Pappers) et déposez-le dans <code>pdf/&lt;commune&gt;/</code>. Facultatif si le document reste accessible à son adresse officielle : dans ce cas notez l'URL dans les données.</li>
+<li><strong>Extraction & étiquetage</strong> (assisté par IA) : le texte est extrait, découpé en points, chaque point reçoit date, numéro et sujets <em>pris dans le lexique existant</em>. Un sujet inconnu est signalé comme « à créer ».</li>
+<li><strong>Validation</strong> (humaine) : date correcte ? sujets bien attribués ? Corrigez directement <code>data/&lt;commune&gt;.json</code> ; la proposition automatique reste en commentaire.</li>
+<li><strong>Régénération</strong> (automatique) : lancez <code>python3 outils/generer.py</code> (ou poussez : une GitHub Action peut le faire). La séance apparaît dans la liste, les frises des sujets s'allongent d'un maillon, la page commune se met à jour.</li>
+</ol>
+<h2>Format d'une séance</h2>
+<pre>{
+  "date": "2025-06-10",
+  "themes": ["Budget", "École"]
+}</pre>
+<p class="petit">Un sujet est une clé stable (<code>salle</code>, <code>plu</code>, <code>eclairage</code>…) avec ses alias : « salle des fêtes » = « salle polyvalente » = « salle communale ». Le lexique vit dans <code>data/&lt;commune&gt;.json</code>, section <code>sujets</code>. Rattachez à l'existant plutôt que de créer un doublon.</p>
+<h2>Ajouter un article de presse</h2>
+<p>Une entrée dans <code>data/presse.json</code> (commune, sujet, date, source, titre, url) : l'article se range tout seul dans la frise du sujet, à sa date.</p>
+<h2>Intégrer une nouvelle commune</h2>
+<p>Créez <code>data/&lt;commune&gt;.json</code> sur le modèle d'<a href="../data/optevoz.json">optevoz.json</a> ou de <a href="../data/morestel.json">morestel.json</a>, ajoutez le nom dans <code>data/territoires.json</code> si nécessaire, régénérez. La page de la commune existe déjà : elle affiche « à alimenter » tant que son fichier de données est absent.</p>
+<h2>Règles de contenu</h2>
+<ul>
+<li>Chaque délibération garde un lien vers sa source officielle : on renvoie vers l'éditeur, on ne rediffuse pas.</li>
+<li>Les dates corrigées à la main priment sur la proposition automatique.</li>
+<li>Les sujets d'intérêt intercommunal (carières, ENR, PLU de territoire) peuvent apparaître dans plusieurs collectivités : c'est la même clé de sujet qui les relie.</li>
+</ul>
+</main>
+<footer><div class="conteneur"><p>« conjuguer » — site statique, données versionnées dans un dépôt Git.</p></div></footer>
+</body></html>
