@@ -65,6 +65,11 @@ PDFS = {c: pdfs_commune(c) for c in donnees}
 
 def select_collectivites(chemin, courante):
     groupes = []
+    intercos_opt = []
+    for t in territoires:
+        sel_i = " selected" if t["nom"] == courante else ""
+        intercos_opt.append(f'<option value="{chemin}interco/{t["id"]}/"{sel_i}>{t["nom"]} — conseil communautaire</option>')
+    groupes.append('<optgroup label="Intercommunalités">' + " ".join(intercos_opt) + "</optgroup>")
     for t in territoires:
         options = []
         for c in t["communes"]:
@@ -168,8 +173,7 @@ def page_accueil():
                 items.append(f'<li><a href="commune/{s}/">{c}</a><span class="badge gris">à alimenter</span></li>')
         lignes.append(f"""
 <section>
-<h2>{t["nom"]} <span class="petit">({t["nb_communes"]} communes)</span></h2>
-<p class="petit"><a href="{t["site"]}" target="_blank" rel="noopener">site de l'intercommunalité ↗</a></p>
+<h2><a href="interco/{t['id']}/">{t["nom"]}</a> <span class="petit">({t["nb_communes"]} communes)</span></h2>
 <ul class="liste-communes">{''.join(items)}</ul>
 </section>""")
     return entete("Accueil") + f"""
@@ -265,6 +269,25 @@ def page_sujet(nom, d, su):
 {bloc_presse(nom, su['id'])}
 </main>""" + pied("../../")
 
+def page_interco(t):
+    return entete(t["nom"], "../../", t["nom"]) + f"""
+<main class="conteneur etroit centre">
+<p><a href="../../index.html">← Accueil</a></p>
+<div class="gros">🏛️</div>
+<h1>{t['nom']}</h1>
+<p class="intro">Conseil communautaire · {t['nb_communes']} communes membres</p>
+<p class="intro">Les délibérations du conseil communautaire ne sont pas encore collectées.
+Elles concernent pourtant souvent directement les communes : c'est ici qu'elles se liront,
+dans les mêmes fils que les conseils municipaux.</p>
+<div class="encourage">📥 Déposez les délibérations dans <code>docs/pdf/{t['id']}/</code> et créez
+<code>data/{t['id']}.json</code> (modèle d'<code>optevoz.json</code>, les événements portent
+l'étiquette « Conseil communautaire »), puis relancez le générateur.<br>
+<a href="../../docs/contribuer.html">Guide de contribution →</a></div>
+<h2>Communes membres</h2>
+<ul class="liste-communes membre">""" + "".join(
+    f'<li class="ok"><a href="../../commune/{slug(c)}/">{c}</a></li>' for c in t["communes"]) + """</ul>
+</main>""" + pied("../../")
+
 def page_commune_vide(nom, epci_id):
     t = [x for x in territoires if x["id"] == epci_id][0]
     return entete(nom, "../../", nom) + f"""
@@ -281,10 +304,10 @@ créez <code>data/{slug(nom)}.json</code>, relancez le générateur : la page se
 
 CSS = """*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fafaf9;color:#292524;line-height:1.5}
 header{background:#fff;border-bottom:1px solid #e7e5e4;position:sticky;top:0;z-index:5}
-.barre{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
+.barre{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;flex-wrap:wrap}
 .logo{font-size:1.4rem;font-weight:700;color:#064e3b;text-decoration:none}
 .logo .sous{display:block;font-size:.7rem;font-weight:400;color:#78716c}
-.selecteur{margin-left:auto;display:flex;align-items:center;gap:8px}
+.selecteur{margin-left:auto;display:flex;align-items:center;gap:8px;justify-self:flex-end}
 .selecteur label{font-size:.78rem;color:#78716c}
 .selecteur select{font-size:.85rem;border:1px solid #d6d3d1;border-radius:8px;padding:6px 10px;background:#fff;max-width:260px}
 main{padding:24px 16px 48px}
@@ -301,6 +324,7 @@ a{color:#047857}
 .deux-colonnes{display:grid;grid-template-columns:1fr 1fr;gap:40px}
 @media(max-width:800px){.deux-colonnes{grid-template-columns:1fr}}
 .liste-communes{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.liste-communes.membre{text-align:left;margin-top:16px}
 .liste-communes li{background:#fff;border:1px solid #e7e5e4;border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .liste-communes li.ok{border-color:#a7f3d0}
 .badge{font-size:.65rem;background:#ecfdf5;color:#065f46;border-radius:999px;padding:2px 8px;white-space:nowrap}
@@ -461,6 +485,11 @@ def main():
         f.write(CSS)
     with open(os.path.join(SITE, "index.html"), "w", encoding="utf-8") as f:
         f.write(page_accueil())
+    for t in territoires:
+        rep = os.path.join(SITE, "interco", t["id"])
+        os.makedirs(rep, exist_ok=True)
+        with open(os.path.join(rep, "index.html"), "w", encoding="utf-8") as f:
+            f.write(page_interco(t))
     os.makedirs(os.path.join(SITE, "docs"), exist_ok=True)
     with open(os.path.join(SITE, "docs", "contribuer.html"), "w", encoding="utf-8") as f:
         f.write(DOCS)
