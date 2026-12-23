@@ -1,0 +1,149 @@
+{
+  "nom": "Optevoz",
+  "epci": "ccbd",
+  "mode_publication": "Comptes rendus intégraux (1 PDF = 1 séance)",
+  "source": "Site de la commune",
+  "note": "Données extraites des résumés d'indexation des 51 comptes rendus 2018-2025. Les montants et votes exacts restent à consolider par lecture du texte intégral.",
+  "seances": [
+    {"date": "2018-11-05", "themes": ["Bâtiments & voirie", "Urbanisme", "Enfance & jeunesse", "Budget", "Communication"]},
+    {"date": "2019-01-07", "themes": ["Éclairage public", "Budget", "PLU", "École"]},
+    {"date": "2019-02-04", "themes": ["Environnement", "Patrimoine", "Salle des fêtes", "Téléalarme"]},
+    {"date": "2019-03-04", "themes": ["Commerces & baux", "Vidéo-protection", "Urbanisme", "Jobs d'été"]},
+    {"date": "2019-03-09", "themes": ["Éclairage public", "Santé publique", "Budget"]},
+    {"date": "2019-03-27", "themes": ["Budget", "Compte administratif"]},
+    {"date": "2019-04-01", "themes": ["Voirie", "Environnement", "Enfance & jeunesse"]},
+    {"date": "2019-05-06", "themes": ["Vidéo-protection", "Sécurité civile", "Espaces naturels"]},
+    {"date": "2019-06-03", "themes": ["Commerces & baux", "Éclairage public", "École"]},
+    {"date": "2019-07-01", "themes": ["Voirie", "PLU", "Salle des fêtes", "Communication"]},
+    {"date": "2019-07-22", "themes": ["Éclairage public", "Vidéo-protection", "Éolien", "Jobs d'été"]},
+    {"date": "2019-09-02", "themes": ["Sécurité routière", "Éolien", "Déchets", "École", "PLU"]},
+    {"date": "2019-10-07", "themes": ["Chaufferie bois", "Salle des fêtes", "Éolien", "Logement"]},
+    {"date": "2019-11-04", "themes": ["Voirie", "Salle des fêtes", "Social", "Portage de repas"]},
+    {"date": "2019-12-02", "themes": ["Salle polyvalente", "PLU", "Portage de repas", "Patrimoine"]},
+    {"date": "2020-01-06", "themes": ["Salle polyvalente", "Contentieux", "Éclairage public"]},
+    {"date": "2020-02-03", "themes": ["Éclairage public", "École", "Budget"]},
+    {"date": "2020-03-02", "themes": ["(quorum non atteint)"]},
+    {"date": "2020-03-09", "themes": ["Éclairage public", "Covid-19", "Budget"]},
+    {"date": "2020-04-08", "themes": ["Covid-19", "Logement", "Déchets", "École"]},
+    {"date": "2020-04-22", "themes": ["Covid-19", "Voirie", "École", "Solidarité"]},
+    {"date": "2020-10-06", "themes": ["Covid-19", "Publication des comptes rendus", "Déchets", "Forêt"]},
+    {"date": "2020-11-10", "themes": ["Élus", "Contentieux", "RGPD", "Éclairage public"]},
+    {"date": "2021-02-02", "themes": ["Commerces & baux", "Stationnement", "Communication", "Solidarité"]},
+    {"date": "2021-03-02", "themes": ["Éclairage public", "Communication", "Covid-19"]},
+    {"date": "2021-03-30", "themes": ["Budget", "Numérique scolaire"]},
+    {"date": "2021-05-11", "themes": ["Agents municipaux", "Éclairage public", "Cimetière", "Carrière"]},
+    {"date": "2021-06-01", "themes": ["Social", "Urbanisme", "Sécurité"]},
+    {"date": "2021-09-21", "themes": ["Logement social", "Chaufferie bois", "Salle polyvalente"]},
+    {"date": "2021-10-07", "themes": ["Chaufferie bois", "Intercommunalité", "Salle des fêtes"]},
+    {"date": "2021-11-10", "themes": ["Commerces & baux", "École", "Voirie"]},
+    {"date": "2021-12-07", "themes": ["Agents municipaux", "Salle polyvalente", "Communication", "Covid-19"]},
+    {"date": "2022-02-08", "themes": ["Contentieux", "Intercommunalité", "École"]},
+    {"date": "2022-03-15", "themes": ["Salle polyvalente", "Subventions", "ADMR"]},
+    {"date": "2022-03-31", "themes": ["Budget", "Compte administratif"]},
+    {"date": "2022-04-12", "themes": ["Voirie", "Budget", "ADMR", "École"]},
+    {"date": "2023-02-21", "themes": ["Agents municipaux", "Chaufferie bois", "Ludothèque", "Numérique scolaire", "Jobs d'été"]},
+    {"date": "2023-03-28", "themes": ["Budget", "Salle des fêtes"]},
+    {"date": "2023-05-02", "themes": ["Voirie", "École", "ADMR", "Environnement", "Énergie nucléaire"]},
+    {"date": "2023-07-10", "themes": ["PLU", "École", "Salle des fêtes"]},
+    {"date": "2023-10-10", "themes": ["Voirie", "Chaufferie bois", "Logement"]},
+    {"date": "2023-12-12", "themes": ["Numérique scolaire", "Agents municipaux", "Carrière", "Salle des fêtes"]},
+    {"date": "2024-02-13", "themes": ["Agents municipaux", "Énergies renouvelables", "Social"]},
+    {"date": "2024-03-26", "themes": ["Agents municipaux", "Santé", "École", "Budget"]},
+    {"date": "2024-04-09", "themes": ["Budget", "Compte administratif"]},
+    {"date": "2024-05-28", "themes": ["Environnement", "École", "Subventions", "Énergie nucléaire"]},
+    {"date": "2024-07-09", "themes": ["PLU", "Énergies renouvelables", "Carrière", "Environnement"]},
+    {"date": "2024-10-01", "themes": ["Salle des fêtes", "Logement social", "Énergies renouvelables", "Numérique scolaire"]},
+    {"date": "2024-11-19", "themes": ["Agents municipaux", "Téléalarme", "École", "Subventions"]},
+    {"date": "2025-02-18", "themes": ["Voirie", "École", "Solidarité", "Jobs d'été"]}
+  ],
+  "sujets": [
+    {"id": "salle", "emoji": "🏗️", "titre": "Salle des fêtes / polyvalente", "desc": "Du problème de bruit (2018) à l'achat foncier puis au financement budgétaire.", "events": [
+      {"date": "2018-11-05", "text": "Plaintes de bruit ; usage de la salle communale maintenu."},
+      {"date": "2019-10-07", "text": "Transferts financiers pour la rénovation ; question du dépôt de caution lié au bruit."},
+      {"date": "2020-01-06", "text": "Rénovation de la salle polyvalente à l'ordre du jour."},
+      {"date": "2020-12-01", "text": "Approbation d'un projet de nouvelle salle communale."},
+      {"date": "2021-09-21", "text": "Acquisition de terrain pour la salle polyvalente."},
+      {"date": "2021-12-07", "text": "Achat d'une parcelle ; demande de subvention chauffage salle + école."},
+      {"date": "2022-03-15", "text": "Acquisition d'une partie de la parcelle B099 pour le projet."},
+      {"date": "2023-03-28", "text": "Budget 2023 : moyens dégagés pour la nouvelle salle des fêtes."},
+      {"date": "2023-12-12", "text": "Exonération de frais de chauffage pour des locations."},
+      {"date": "2024-10-01", "text": "Décisions sur les frais de chauffage de la salle des fêtes."}
+    ]},
+    {"id": "chaufferie", "emoji": "🔥", "titre": "Chaufferie bois (mairie + école)", "desc": "Quatre ans entre l'identification du besoin et le marché.", "events": [
+      {"date": "2019-10-07", "text": "Remplacement de la chaudière évoqué."},
+      {"date": "2021-09-21", "text": "Étude de solutions de chauffage des bâtiments communaux."},
+      {"date": "2021-10-07", "text": "Chaudière bois approuvée : 175 300 €, subventions Département/Région demandées."},
+      {"date": "2023-02-21", "text": "Validation du marché de la chaufferie bois."},
+      {"date": "2023-10-10", "text": "Assurance de la chaufferie ; convention chauffage de l'Auberge avec AIH."}
+    ]},
+    {"id": "plu", "emoji": "🗺️", "titre": "PLU (plan local d'urbanisme)", "desc": "Révision, approbation, contentieux, nouvelle révision générale.", "events": [
+      {"date": "2019-01-07", "text": "Révision du PLU évoquée."},
+      {"date": "2019-07-01", "text": "Report de l'approbation."},
+      {"date": "2019-09-02", "text": "Approbation de la révision du PLU."},
+      {"date": "2019-12-02", "text": "Recours contentieux contre le PLU."},
+      {"date": "2021-06-01", "text": "Refus du transfert de la compétence urbanisme à la communauté de communes."},
+      {"date": "2023-07-10", "text": "Révision générale ; désignation du bureau d'études."},
+      {"date": "2024-07-09", "text": "Poursuite de la révision du PLU."}
+    ]},
+    {"id": "carriere", "emoji": "⛏️", "titre": "La carrière", "desc": "Le positionnement municipal bascule entre 2021 et 2024.", "events": [
+      {"date": "2021-05-11", "text": "Avis favorable sur l'extension de la carrière."},
+      {"date": "2023-12-12", "text": "Avis demandé sur la réouverture et l'extension."},
+      {"date": "2024-07-09", "text": "Opposition à l'extension de la carrière."}
+    ]},
+    {"id": "enr", "emoji": "⚡", "titre": "Énergies renouvelables", "desc": "Éolien, photovoltaïque, zones d'accélération.", "events": [
+      {"date": "2019-07-22", "text": "Projet éolien à l'étude."},
+      {"date": "2019-10-07", "text": "Suite du projet éolien."},
+      {"date": "2021-07-01", "text": "Séance supplémentaire bâtiments + énergies renouvelables."},
+      {"date": "2024-02-13", "text": "Repérage de zones d'accélération ENR."},
+      {"date": "2024-07-09", "text": "Photovoltaïque sur le toit de l'école."},
+      {"date": "2024-10-01", "text": "Validation des zones ENR."}
+    ]},
+    {"id": "numerique", "emoji": "💻", "titre": "Numérique à l'école (TNE / ENT)", "desc": "Du matériel plan de relance à la seconde candidature TNE.", "events": [
+      {"date": "2021-03-30", "text": "Subvention matériel numérique scolaire (plan de relance)."},
+      {"date": "2023-02-21", "text": "Candidature au Territoire Numérique Éducatif."},
+      {"date": "2023-12-12", "text": "Prolongation TNE, déploiement de l'ENT."},
+      {"date": "2024-10-01", "text": "Validation d'une seconde candidature TNE."}
+    ]},
+    {"id": "social", "emoji": "❤️", "titre": "Social & personnes âgées", "desc": "Téléalarme, repas des aînés, ADMR, soins à domicile.", "events": [
+      {"date": "2019-02-04", "text": "Renouvellement du contrat de téléalarme."},
+      {"date": "2019-12-02", "text": "Portage de repas pour les seniors."},
+      {"date": "2020-10-06", "text": "Repas des aînés remplacé par un colis (covid)."},
+      {"date": "2021-12-07", "text": "Repas des aînés annulé (covid)."},
+      {"date": "2022-03-15", "text": "Refus SSIAD, choix de l'ADMR Val d'Amby."},
+      {"date": "2022-04-12", "text": "Subvention ADMR : 400 €."},
+      {"date": "2024-02-13", "text": "Participation financière au repas des aînés votée."},
+      {"date": "2024-11-19", "text": "Renouvellement téléalarme (CCAS de Bourgoin-Jallieu) ; subvention centre de soins Les Lauzes."}
+    ]},
+    {"id": "agents", "emoji": "👩‍💼", "titre": "Agents municipaux", "desc": "RIFSEEP, primes, protection et retraite complémentaire.", "events": [
+      {"date": "2021-12-07", "text": "RIFSEEP, heures supplémentaires, chèques cadeaux."},
+      {"date": "2023-02-21", "text": "Création d'un poste administratif à temps partiel."},
+      {"date": "2023-12-12", "text": "Prime exceptionnelle de pouvoir d'achat."},
+      {"date": "2024-02-13", "text": "Protection sociale complémentaire des agents."},
+      {"date": "2024-03-26", "text": "Création de postes pour les services techniques."},
+      {"date": "2024-11-19", "text": "Retraite complémentaire : 15 €/agent/mois."}
+    ]},
+    {"id": "eclairage", "emoji": "💡", "titre": "Éclairage public", "desc": "SEDI, rénovation des lanternes, lavoir, TE38. Le même fil existe à Morestel.", "events": [
+      {"date": "2019-01-07", "text": "Transfert de la compétence éclairage au SEDI."},
+      {"date": "2019-06-03", "text": "Projet de rénovation des luminaires."},
+      {"date": "2019-07-22", "text": "Éclairage du lavoir."},
+      {"date": "2020-02-03", "text": "Lavoir et éclairage public à l'ordre du jour."},
+      {"date": "2020-03-09", "text": "Projet d'éclairage TE38."},
+      {"date": "2021-03-02", "text": "Financement de la rénovation de 44 lanternes."},
+      {"date": "2021-05-11", "text": "Éclairage du parking de l'auberge."}
+    ]},
+    {"id": "communication", "emoji": "📢", "titre": "Communication municipale", "desc": "Publication des comptes rendus, Facebook, Panneau Pocket.", "events": [
+      {"date": "2020-10-06", "text": "Choix du format de publication des comptes rendus : intégralité en ligne, décisions au panneau."},
+      {"date": "2021-02-02", "text": "Création d'une page Facebook."},
+      {"date": "2021-03-02", "text": "Adoption de l'application Panneau Pocket."},
+      {"date": "2021-12-07", "text": "Retrait des annonces commerciales de Panneau Pocket."}
+    ]},
+    {"id": "covid", "emoji": "🦠", "titre": "Covid-19", "desc": "Séances en visio ou à huis clos, solidarité, loyers.", "events": [
+      {"date": "2020-03-09", "text": "Premiers points coronavirus en conseil."},
+      {"date": "2020-04-08", "text": "Visio : élections, incendie déchetterie, dispenses de loyers, écoles."},
+      {"date": "2020-04-22", "text": "Visio : action masques lavables (subvention carburant 100 €)."},
+      {"date": "2020-10-06", "text": "Huis clos ; repas des aînés remplacé par un colis."},
+      {"date": "2021-02-02", "text": "Fond de solidarité municipale pour les commerces touchés."},
+      {"date": "2021-12-07", "text": "Dernières mesures covid (repas annulé)."}
+    ]}
+  ]
+}
