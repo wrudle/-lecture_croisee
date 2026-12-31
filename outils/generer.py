@@ -115,7 +115,7 @@ def entete(titre, chemin="", courante=None):
 <a href="{chemin}index.html#rail-sujets">Sujets</a>
 <a href="{chemin}territoires.html"{territories_current}>Territoires</a>
 <a href="{chemin}index.html#methode">Méthode</a>
-<a href="{chemin}docs/contribuer.html">Contribuer</a>
+<a href="{chemin}contribuer.html">Contribuer</a>
 </nav>
 </div>
 <div class="wrap selecteur-bar">{select_collectivites(chemin, courante)}</div>
@@ -127,7 +127,7 @@ def pied(chemin=""):
 <div class="wrap footer-grid">
 <div><h2>conjuguer</h2><p>Lire les conseils municipaux et communautaires du Nord-Isère par sujet, à travers le temps.</p></div>
 <div><h2>Collectivités</h2><p>53 communes et 2 intercommunalités, chacune avec son propre espace de publication.</p></div>
-<div><h2>Ressources</h2><p><a href="{chemin}editeur.html">Éditeur JSON</a><br><a href="{chemin}docs/contribuer.html">Guide de contribution</a></p></div>
+<div><h2>Ressources</h2><p><a href="{chemin}contribuer.html">Contribuer</a><br><a href="{chemin}contribuer.html#editeur">Éditeur JSON</a></p></div>
 </div>
 <div class="wrap footer-bottom"><span>Site statique, données versionnées dans le dépôt Git.</span><span>Pas de note, pas de classement des communes.</span></div>
 </footer>
@@ -350,7 +350,7 @@ def page_interco(t):
         "../../territoires.html", "Tous les territoires")
     notice = ""
     if not seances and not sujets:
-        notice = f"""<div class="notice"><strong>Espace à alimenter.</strong> Ajoutez les données propres au conseil communautaire dans <code>data/{t['id']}.json</code> et les PDF dans <code>docs/pdf/{t['id']}/</code>. <a href="../../docs/contribuer.html">Voir le guide</a>.</div>"""
+        notice = f"""<div class="notice"><strong>Espace à alimenter.</strong> Ajoutez les données propres au conseil communautaire dans <code>data/{t['id']}.json</code> et les PDF dans <code>docs/pdf/{t['id']}/</code>. <a href="../../contribuer.html#guide">Voir le guide</a>.</div>"""
     elif d.get("note"):
         notice = f'<div class="notice">{d["note"]}</div>'
     membres = "".join(
@@ -382,7 +382,7 @@ def page_commune_vide(nom, epci_id):
 <li><strong>Déposer les PDF</strong><span class="muted">Dans <code>docs/pdf/{s}/</code>.</span></li>
 <li><strong>Créer les données</strong><span class="muted">Dans <code>data/{s}.json</code>, sur le modèle des communes déjà documentées.</span></li>
 <li><strong>Régénérer</strong><span class="muted">Lancer <code>py outils\\generer.py</code> depuis la racine du dépôt.</span></li>
-</ol><p><a class="button button-secondary" href="../../docs/contribuer.html">Lire le guide</a></p></section>
+</ol><p><a class="button button-secondary" href="../../contribuer.html#guide">Lire le guide</a></p></section>
 </div></div></main>""" + pied("../../")
 
 
@@ -469,26 +469,18 @@ pre code{background:transparent;color:inherit}
 """
 
 
-def page_contribuer():
-    head = page_head("Guide pratique", "Comment ajouter un compte rendu ?", "Ajouter un document, valider ses données, puis régénérer le site. Les PDF déjà déposés sont préservés.", ["4 étapes", "Données versionnées"], "../index.html", "Accueil")
-    return entete("Contribuer", "../") + f"""<main id="contenu">{head}
-<div class="wrap section narrow"><div class="article-list">
-<section class="card"><p class="eyebrow">Le cycle de publication</p><h2>Les 4 étapes</h2><ol class="steps">
-<li><strong>Déposer le PDF</strong><span class="muted">Dans <code>docs/pdf/&lt;collectivité&gt;/AAAA-MM-JJ.pdf</code>. Pour plusieurs fichiers à la même date, utilisez les suffixes <code>a</code> et <code>b</code>.</span></li>
-<li><strong>Extraire et étiqueter</strong><span class="muted">Relevez la date, le numéro et les sujets dans le lexique existant. Signalez tout sujet nouveau au lieu de créer un doublon.</span></li>
-<li><strong>Valider</strong><span class="muted">Corrigez le fichier <code>data/&lt;collectivité&gt;.json</code>. Les dates relues par un humain priment sur la proposition automatique.</span></li>
-<li><strong>Régénérer</strong><span class="muted">Lancez <code>py outils\\generer.py</code> depuis la racine du dépôt. Les pages sont reconstruites et les PDF conservés.</span></li>
-</ol></section>
-<section class="card"><p class="eyebrow">Format des données</p><h2>Une séance et ses sujets</h2><pre>{{
-  "date": "2025-06-10",
-  "themes": ["Budget", "École"]
-}}</pre><p>Une séance peut aussi porter une <code>url</code> source. Un sujet possède une clé stable, un titre, une description et des événements datés, chacun avec sa propre URL facultative.</p></section>
-<section class="card"><p class="eyebrow">Entités à part entière</p><h2>Alimenter une intercommunalité</h2><p>Les deux conseils communautaires ont leurs propres fichiers <code>data/ccbd.json</code> et <code>data/lysed.json</code>, leurs pages, leurs sujets et leurs dossiers PDF. Leurs communes membres restent dans des pages séparées.</p><p>Pour la presse, ajoutez une ligne dans <code>data/presse.json</code> avec le nom exact de la collectivité et la clé du sujet.</p></section>
-<section class="card"><p class="eyebrow">Règles de contenu</p><h2>Sources et validation</h2><ul><li>Chaque délibération renvoie à un PDF archivé ou à sa source officielle.</li><li>Les montants, votes et dates incertains restent signalés comme à vérifier.</li><li>La page d'accueil et ses rails sont versionnés dans <code>outils/accueil.html</code> ; les pages de collectivités sont générées depuis les JSON.</li></ul></section>
-</div></div></main>""" + pied("../")
-
-
-DOCS = page_contribuer()
+def page_redirection(cible, ancre):
+    """Conserve les anciennes URL sans dupliquer le guide ou le formulaire."""
+    destination = cible + "#" + ancre
+    return f"""<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url={destination}">
+<title>Redirection · conjuguer</title></head>
+<body><p>Cette page a été réunie avec le guide de contribution.
+<a href="{destination}">Ouvrir la page Contribuer</a>.</p>
+<script>window.location.replace({json.dumps(destination)});</script>
+</body></html>"""
 
 
 README = """# conjuguer
@@ -514,9 +506,11 @@ data/                ← les données (la source de vérité)
 outils/
   generer.py         le générateur (python3, aucune dépendance)
   accueil.html       gabarit de l'accueil et source des styles communs
+  editeur.html       gabarit de la page unique Contribuer (guide + formulaire JSON)
 docs/                ← site généré ET publié par GitHub Pages (ne pas éditer à la main)
   index.html         accueil à rails, généré depuis outils/accueil.html
   territoires.html   annuaire de toutes les collectivités
+  contribuer.html    guide de contribution et éditeur JSON réunis
   docs/pdf/<commune>/   les PDF archivés (préservés par la régénération)
 ```
 
@@ -535,7 +529,8 @@ docs/                ← site généré ET publié par GitHub Pages (ne pas édi
 4. **Régénération** (automatique) : `python3 outils/generer.py` → tout le site se reconstruit.
    Les pages ne s'éditent jamais à la main ; les PDF déjà déposés ne sont jamais effacés.
 
-Voir `docs/docs/contribuer.html` pour le détail (format de fichier, lexique de sujets, presse).
+Voir `docs/contribuer.html` : le guide et l'éditeur JSON sont réunis sur cette page.
+Les anciennes adresses `docs/editeur.html` et `docs/docs/contribuer.html` redirigent vers elle.
 
 ## Ajouter un article de presse
 Chaque page sujet embarque un formulaire qui génère la ligne JSON prête à coller dans
@@ -596,17 +591,19 @@ def main():
             for su in d_interco.get("sujets", []):
                 with open(os.path.join(rep, f"sujet-{su['id']}.html"), "w", encoding="utf-8") as f:
                     f.write(page_sujet(t["nom"], d_interco, su, t["id"]))
-    os.makedirs(os.path.join(SITE, "docs"), exist_ok=True)
-    with open(os.path.join(SITE, "docs", "contribuer.html"), "w", encoding="utf-8") as f:
-        f.write(DOCS)
-
-    # éditeur JSON (copié depuis outils/, liste des collectivités injectée)
+    # Page unique : guide et éditeur JSON, avec redirections des anciennes URL.
     toutes = [c for t in territoires for c in t["communes"]] + [t["nom"] for t in territoires]
     ed = open(os.path.join(RACINE, "outils", "editeur.html"), encoding="utf-8").read()
+    ed = ed.replace("%%SELECTEUR%%", select_collectivites("", None))
     ed = ed.replace("%%COMMUNES%%", "".join(f'<option value="{c}">' for c in toutes))
     ed = ed.replace("%%COMMUNES_JS%%", ",".join(json.dumps(c, ensure_ascii=False) for c in toutes))
-    with open(os.path.join(SITE, "editeur.html"), "w", encoding="utf-8") as f:
+    with open(os.path.join(SITE, "contribuer.html"), "w", encoding="utf-8") as f:
         f.write(ed)
+    os.makedirs(os.path.join(SITE, "docs"), exist_ok=True)
+    with open(os.path.join(SITE, "docs", "contribuer.html"), "w", encoding="utf-8") as f:
+        f.write(page_redirection("../contribuer.html", "guide"))
+    with open(os.path.join(SITE, "editeur.html"), "w", encoding="utf-8") as f:
+        f.write(page_redirection("contribuer.html", "editeur"))
     with open(os.path.join(RACINE, "README.md"), "w", encoding="utf-8") as f:
         f.write(README)
 

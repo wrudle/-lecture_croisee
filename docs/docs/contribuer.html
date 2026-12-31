@@ -1,58 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
+<html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contribuer · conjuguer</title>
-<link rel="stylesheet" href="../style.css">
-</head>
-<body>
-<a class="skip-link" href="#contenu">Aller au contenu</a>
-<header class="site-header">
-<div class="wrap header-inner">
-<a class="brand" href="../index.html" aria-label="conjuguer, accueil">
-<span class="brand-mark" aria-hidden="true">co</span>
-<span><strong>conjuguer</strong><small>Conseils municipaux · Nord-Isère</small></span>
-</a>
-<nav class="main-nav" aria-label="Navigation principale">
-<a href="../index.html">Accueil</a>
-<a href="../index.html#rail-sujets">Sujets</a>
-<a href="../territoires.html">Territoires</a>
-<a href="../index.html#methode">Méthode</a>
-<a href="../docs/contribuer.html">Contribuer</a>
-</nav>
-</div>
-<div class="wrap selecteur-bar"><div class="selecteur"><label for="sel">Collectivité :</label>
-<select id="sel" onchange="if(this.value)location.href=this.value">
-<optgroup label="Intercommunalités"><option value="../interco/ccbd/">CC Les Balcons du Dauphiné · conseil communautaire</option> <option value="../interco/lysed/">CC Lyon Saint-Exupéry en Dauphiné (LYSED) · conseil communautaire</option></optgroup>
-<optgroup label="CC Les Balcons du Dauphiné (47 communes)"><option value="../commune/annoisin-chatelans/">Annoisin-Chatelans</option> <option value="../commune/arandon-passins/">Arandon-Passins</option> <option value="../commune/les-avenieres-veyrins-thuellin/">Les Avenières Veyrins-Thuellin</option> <option value="../commune/la-balme-les-grottes/">La Balme-les-Grottes</option> <option value="../commune/le-bouchage/">Le Bouchage</option> <option value="../commune/bouvesse-quirieu/">Bouvesse-Quirieu</option> <option value="../commune/brangues/">Brangues</option> <option value="../commune/chamagnieu/">Chamagnieu</option> <option value="../commune/charette/">Charette</option> <option value="../commune/chozeau/">Chozeau</option> <option value="../commune/corbelin/">Corbelin</option> <option value="../commune/courtenay/">Courtenay</option> <option value="../commune/cremieu/">Crémieu</option> <option value="../commune/creys-mepieu/">Creys-Mépieu</option> <option value="../commune/dizimieu/">Dizimieu</option> <option value="../commune/frontonas/">Frontonas</option> <option value="../commune/hieres-sur-amby/">Hières-sur-Amby</option> <option value="../commune/leyrieu/">Leyrieu</option> <option value="../commune/montalieu-vercieu/">Montalieu-Vercieu</option> <option value="../commune/montcarra/">Montcarra</option> <option value="../commune/moras/">Moras</option> <option value="../commune/morestel/">Morestel</option> <option value="../commune/optevoz/">Optevoz</option> <option value="../commune/panossas/">Panossas</option> <option value="../commune/parmilieu/">Parmilieu</option> <option value="../commune/porcieu-amblagnieu/">Porcieu-Amblagnieu</option> <option value="../commune/saint-baudille-de-la-tour/">Saint-Baudille-de-la-Tour</option> <option value="../commune/saint-chef/">Saint-Chef</option> <option value="../commune/saint-hilaire-de-brens/">Saint-Hilaire-de-Brens</option> <option value="../commune/saint-marcel-bel-accueil/">Saint-Marcel-Bel-Accueil</option> <option value="../commune/saint-romain-de-jalionas/">Saint-Romain-de-Jalionas</option> <option value="../commune/saint-sorlin-de-morestel/">Saint-Sorlin-de-Morestel</option> <option value="../commune/saint-victor-de-morestel/">Saint-Victor-de-Morestel</option> <option value="../commune/salagnon/">Salagnon</option> <option value="../commune/sermerieu/">Sermérieu</option> <option value="../commune/siccieu-saint-julien-et-carisieu/">Siccieu-Saint-Julien-et-Carisieu</option> <option value="../commune/soleymieu/">Soleymieu</option> <option value="../commune/tignieu-jameyzieu/">Tignieu-Jameyzieu</option> <option value="../commune/trept/">Trept</option> <option value="../commune/vasselin/">Vasselin</option> <option value="../commune/venerieu/">Vénérieu</option> <option value="../commune/vernas/">Vernas</option> <option value="../commune/vertrieu/">Vertrieu</option> <option value="../commune/veyssilieu/">Veyssilieu</option> <option value="../commune/vezeronce-curtin/">Vézeronce-Curtin</option> <option value="../commune/vignieu/">Vignieu</option> <option value="../commune/villemoirieu/">Villemoirieu</option></optgroup>
-<optgroup label="CC Lyon Saint-Exupéry en Dauphiné (LYSED) (6 communes)"><option value="../commune/anthon/">Anthon</option> <option value="../commune/charvieu-chavagneux/">Charvieu-Chavagneux</option> <option value="../commune/chavanoz/">Chavanoz</option> <option value="../commune/janneyrias/">Janneyrias</option> <option value="../commune/pont-de-cheruy/">Pont-de-Chéruy</option> <option value="../commune/villette-d-anthon/">Villette-d'Anthon</option></optgroup></select></div></div>
-</header><main id="contenu"><section class="page-head"><div class="wrap">
-<p class="retour"><a href="../index.html">← Accueil</a></p>
-<p class="eyebrow">Guide pratique</p>
-<h1>Comment ajouter un compte rendu ?</h1>
-<p class="intro">Ajouter un document, valider ses données, puis régénérer le site. Les PDF déjà déposés sont préservés.</p>
-<ul class="tags"><li>4 étapes</li><li>Données versionnées</li></ul>
-</div></section>
-<div class="wrap section narrow"><div class="article-list">
-<section class="card"><p class="eyebrow">Le cycle de publication</p><h2>Les 4 étapes</h2><ol class="steps">
-<li><strong>Déposer le PDF</strong><span class="muted">Dans <code>docs/pdf/&lt;collectivité&gt;/AAAA-MM-JJ.pdf</code>. Pour plusieurs fichiers à la même date, utilisez les suffixes <code>a</code> et <code>b</code>.</span></li>
-<li><strong>Extraire et étiqueter</strong><span class="muted">Relevez la date, le numéro et les sujets dans le lexique existant. Signalez tout sujet nouveau au lieu de créer un doublon.</span></li>
-<li><strong>Valider</strong><span class="muted">Corrigez le fichier <code>data/&lt;collectivité&gt;.json</code>. Les dates relues par un humain priment sur la proposition automatique.</span></li>
-<li><strong>Régénérer</strong><span class="muted">Lancez <code>py outils\generer.py</code> depuis la racine du dépôt. Les pages sont reconstruites et les PDF conservés.</span></li>
-</ol></section>
-<section class="card"><p class="eyebrow">Format des données</p><h2>Une séance et ses sujets</h2><pre>{
-  "date": "2025-06-10",
-  "themes": ["Budget", "École"]
-}</pre><p>Une séance peut aussi porter une <code>url</code> source. Un sujet possède une clé stable, un titre, une description et des événements datés, chacun avec sa propre URL facultative.</p></section>
-<section class="card"><p class="eyebrow">Entités à part entière</p><h2>Alimenter une intercommunalité</h2><p>Les deux conseils communautaires ont leurs propres fichiers <code>data/ccbd.json</code> et <code>data/lysed.json</code>, leurs pages, leurs sujets et leurs dossiers PDF. Leurs communes membres restent dans des pages séparées.</p><p>Pour la presse, ajoutez une ligne dans <code>data/presse.json</code> avec le nom exact de la collectivité et la clé du sujet.</p></section>
-<section class="card"><p class="eyebrow">Règles de contenu</p><h2>Sources et validation</h2><ul><li>Chaque délibération renvoie à un PDF archivé ou à sa source officielle.</li><li>Les montants, votes et dates incertains restent signalés comme à vérifier.</li><li>La page d'accueil et ses rails sont versionnés dans <code>outils/accueil.html</code> ; les pages de collectivités sont générées depuis les JSON.</li></ul></section>
-</div></div></main><footer class="site-footer">
-<div class="wrap footer-grid">
-<div><h2>conjuguer</h2><p>Lire les conseils municipaux et communautaires du Nord-Isère par sujet, à travers le temps.</p></div>
-<div><h2>Collectivités</h2><p>53 communes et 2 intercommunalités, chacune avec son propre espace de publication.</p></div>
-<div><h2>Ressources</h2><p><a href="../editeur.html">Éditeur JSON</a><br><a href="../docs/contribuer.html">Guide de contribution</a></p></div>
-</div>
-<div class="wrap footer-bottom"><span>Site statique, données versionnées dans le dépôt Git.</span><span>Pas de note, pas de classement des communes.</span></div>
-</footer>
+<meta http-equiv="refresh" content="0; url=../contribuer.html#guide">
+<title>Redirection · conjuguer</title></head>
+<body><p>Cette page a été réunie avec le guide de contribution.
+<a href="../contribuer.html#guide">Ouvrir la page Contribuer</a>.</p>
+<script>window.location.replace("../contribuer.html#guide");</script>
 </body></html>

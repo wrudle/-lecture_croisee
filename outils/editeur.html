@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Éditeur JSON · conjuguer</title>
+<title>Contribuer · conjuguer</title>
 <link rel="stylesheet" href="style.css">
 <style>
 .ed-tabs{display:flex;gap:.5rem;margin:0 0 1.25rem;flex-wrap:wrap}
@@ -27,21 +27,56 @@
 .ed-boutons .btn.sec{background:var(--blanc);color:var(--marine);border-color:var(--ligne)}
 .ed-aide{font-size:.8rem;color:var(--encre-douce);margin:.3rem 0 0}
 .ed-cache{display:none}
+.contrib-sommaire{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.2rem 0 0}
+.contrib-sommaire a{display:inline-block;padding:.55rem .8rem;border:1px solid var(--ligne);border-radius:8px;background:var(--blanc);color:var(--marine);font-size:.84rem;font-weight:750;text-decoration:none}
+.contrib-sommaire a:hover{border-color:var(--sarcelle);color:var(--sarcelle)}
+.contrib-guide,.contrib-editeur{scroll-margin-top:1rem}
+.contrib-editeur{margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--ligne)}
+.contrib-guide .card h3,.contrib-guide .card h4{color:var(--marine)}
+.contrib-guide .grid-2{margin-top:1rem}
+@media(max-width:700px){.contrib-guide .grid-2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
 <header class="site-header">
 <div class="wrap header-inner">
 <a class="brand" href="index.html" aria-label="conjuguer, accueil"><span class="brand-mark" aria-hidden="true">co</span><span><strong>conjuguer</strong><small>Conseils municipaux · Nord-Isère</small></span></a>
-<nav class="main-nav" aria-label="Navigation principale"><a href="index.html">Accueil</a><a href="territoires.html">Territoires</a><a href="docs/contribuer.html">Contribuer</a><a href="editeur.html" aria-current="page">Éditeur JSON</a></nav>
+<nav class="main-nav" aria-label="Navigation principale"><a href="index.html">Accueil</a><a href="index.html#rail-sujets">Sujets</a><a href="territoires.html">Territoires</a><a href="index.html#methode">Méthode</a><a href="contribuer.html" aria-current="page">Contribuer</a></nav>
 </div>
+<div class="wrap selecteur-bar">%%SELECTEUR%%</div>
 </header>
 <main id="contenu">
-<section class="page-head"><div class="wrap"><p class="eyebrow">Outil local</p><h1>Éditeur JSON</h1>
-<p class="intro">Fabriquez ou corrigez une fiche collectivité ou une ligne de presse. Aucun champ n'est envoyé nulle part : tout se passe dans votre navigateur.</p>
-<ul class="tags"><li>Communes</li><li>Intercommunalités</li><li>Presse</li></ul></div></section>
+<section class="page-head"><div class="wrap"><p class="retour"><a href="index.html">← Accueil</a></p><p class="eyebrow">Guide et outil local</p><h1>Contribuer</h1>
+<p class="intro">Consultez le mode d'emploi, puis fabriquez ou corrigez le JSON dans le formulaire ci-dessous. Aucun champ n'est envoyé nulle part : tout se passe dans votre navigateur.</p>
+<ul class="tags"><li>Guide + éditeur</li><li>Communes</li><li>Intercommunalités</li><li>Presse</li></ul>
+<p class="contrib-sommaire"><a href="#guide">1. Mode d'emploi</a><a href="#editeur">2. Éditeur JSON</a></p></div></section>
 <div class="wrap section">
 
+<section id="guide" class="contrib-guide" aria-labelledby="guide-titre">
+<div class="section-heading"><div><p class="eyebrow">Mode d'emploi</p><h2 id="guide-titre">Ajouter un compte rendu en 4 étapes</h2><p>Les PDF déjà déposés sont préservés lors de la régénération.</p></div></div>
+<div class="article-list">
+<section class="card"><h3>Le cycle de publication</h3><ol class="steps">
+<li><strong>Déposer le PDF</strong><span class="muted">Dans <code>docs/pdf/&lt;collectivité&gt;/AAAA-MM-JJ.pdf</code>. Pour plusieurs fichiers à la même date, utilisez les suffixes <code>a</code> et <code>b</code>.</span></li>
+<li><strong>Extraire et étiqueter</strong><span class="muted">Relevez la date, le numéro et les sujets dans le lexique existant. Signalez tout sujet nouveau au lieu de créer un doublon.</span></li>
+<li><strong>Saisir et valider</strong><span class="muted">Utilisez <a href="#editeur">l'éditeur JSON ci-dessous</a>, téléchargez le fichier produit, puis remplacez le fichier correspondant dans <code>data/</code>. Les dates relues par un humain priment sur toute proposition automatique.</span></li>
+<li><strong>Régénérer</strong><span class="muted">Lancez <code>py outils\generer.py</code> depuis la racine du dépôt. Les pages sont reconstruites et les PDF conservés.</span></li>
+</ol></section>
+<section class="card"><h3>Formats et règles de publication</h3>
+<div class="grid-2">
+<div><h4>Une séance et ses sujets</h4><pre>{
+  "date": "2025-06-10",
+  "themes": ["Budget", "École"]
+}</pre><p>Une séance peut porter une <code>url</code> source. Un sujet possède un identifiant stable, un titre, une description et des événements datés, chacun avec sa propre URL facultative.</p></div>
+<div><h4>Communes et intercommunalités</h4><p>Les conseils communautaires utilisent <code>data/ccbd.json</code> et <code>data/lysed.json</code>, avec leurs dossiers <code>docs/pdf/ccbd/</code> et <code>docs/pdf/lysed/</code>. Leurs communes membres gardent des pages séparées.</p><p>Pour la presse, l'onglet dédié produit une ligne à ajouter dans le tableau <code>articles</code> de <code>data/presse.json</code>.</p></div>
+</div>
+<ul><li>Chaque délibération renvoie à un PDF archivé ou à sa source officielle.</li><li>Les montants, votes et dates incertains restent signalés comme à vérifier.</li><li>Les pages de collectivités sont générées depuis les JSON, jamais éditées à la main.</li></ul>
+</section>
+</div>
+</section>
+
+<section id="editeur" class="contrib-editeur" aria-labelledby="editeur-titre">
+<div class="section-heading"><div><p class="eyebrow">Outil de saisie</p><h2 id="editeur-titre">Éditeur JSON</h2><p>Créez une fiche collectivité ou une ligne de presse, puis copiez ou téléchargez le résultat.</p></div></div>
 <div class="ed-tabs">
 <button id="tab-col" class="actif" onclick="edOnglet('col')">Fichier collectivité</button>
 <button id="tab-pre" onclick="edOnglet('pre')">Ligne de presse</button>
@@ -118,9 +153,10 @@ l'article se rangera tout seul dans la frise du sujet.</p>
 <textarea id="ed-import" style="width:100%;min-height:110px;font-family:ui-monospace,monospace;font-size:.82rem;border:1px solid #d6d3d1;border-radius:8px;padding:10px;box-sizing:border-box"></textarea>
 <div class="ed-boutons" style="margin-top:8px"><button class="btn sec" onclick="edImporter()">Charger dans le formulaire</button></div>
 </div>
+</section>
 </div>
 </main>
-<footer class="site-footer"><div class="wrap footer-grid"><div><h2>conjuguer</h2><p>Éditeur JSON local, aucune donnée ne quitte votre navigateur.</p></div><div><h2>Ressources</h2><p><a href="docs/contribuer.html">Guide de contribution</a><br><a href="index.html">Retour à l'accueil</a></p></div><div><h2>Collectivités</h2><p>Communes et intercommunalités sont éditables avec le même formulaire.</p></div></div></footer>
+<footer class="site-footer"><div class="wrap footer-grid"><div><h2>conjuguer</h2><p>Guide et éditeur JSON locaux, aucune donnée ne quitte votre navigateur.</p></div><div><h2>Ressources</h2><p><a href="#guide">Mode d'emploi</a><br><a href="#editeur">Éditeur JSON</a><br><a href="index.html">Retour à l'accueil</a></p></div><div><h2>Collectivités</h2><p>Communes et intercommunalités sont éditables avec le même formulaire.</p></div></div><div class="wrap footer-bottom"><span>Site statique, données versionnées dans le dépôt Git.</span><span>Pas de note, pas de classement des communes.</span></div></footer>
 <script>
 "use strict";
 var COMMUNES=[%%COMMUNES_JS%%];

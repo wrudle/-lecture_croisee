@@ -21,9 +21,11 @@ data/                ← les données (la source de vérité)
 outils/
   generer.py         le générateur (python3, aucune dépendance)
   accueil.html       gabarit de l'accueil et source des styles communs
+  editeur.html       gabarit de la page unique Contribuer (guide + formulaire JSON)
 docs/                ← site généré ET publié par GitHub Pages (ne pas éditer à la main)
   index.html         accueil à rails, généré depuis outils/accueil.html
   territoires.html   annuaire de toutes les collectivités
+  contribuer.html    guide de contribution et éditeur JSON réunis
   docs/pdf/<commune>/   les PDF archivés (préservés par la régénération)
 ```
 
@@ -42,7 +44,8 @@ docs/                ← site généré ET publié par GitHub Pages (ne pas édi
 4. **Régénération** (automatique) : `python3 outils/generer.py` → tout le site se reconstruit.
    Les pages ne s'éditent jamais à la main ; les PDF déjà déposés ne sont jamais effacés.
 
-Voir `docs/docs/contribuer.html` pour le détail (format de fichier, lexique de sujets, presse).
+Voir `docs/contribuer.html` : le guide et l'éditeur JSON sont réunis sur cette page.
+Les anciennes adresses `docs/editeur.html` et `docs/docs/contribuer.html` redirigent vers elle.
 
 ## Ajouter un article de presse
 Chaque page sujet embarque un formulaire qui génère la ligne JSON prête à coller dans
