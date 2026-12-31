@@ -3,41 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Éditeur JSON — conjuguer</title>
+<title>Éditeur JSON · conjuguer</title>
 <link rel="stylesheet" href="style.css">
 <style>
-.ed-tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
-.ed-tabs button{font:inherit;border:1px solid #d6d3d1;background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}
-.ed-tabs button.actif{background:#1c1917;color:#fff;border-color:#1c1917}
-.ed-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
-.ed-grille label,.ed-bloc>label{display:block;font-size:.78rem;color:#78716c;margin-bottom:2px}
-.ed-grille input,.ed-grille select,.ed-bloc input,.ed-bloc select{width:100%;font:inherit;font-size:.9rem;border:1px solid #d6d3d1;border-radius:8px;padding:7px 10px;background:#fff;box-sizing:border-box}
-.ed-bloc{border:1px solid #e7e5e4;border-radius:10px;padding:12px 14px;margin:12px 0;background:#fafaf9}
-.ed-bloc h4{margin:0 0 8px;font-size:.95rem}
-.ed-ligne{border-top:1px dashed #d6d3d1;padding:10px 0;margin-top:4px}
-.ed-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px}
-.ed-sup{background:none;border:none;color:#b91c1c;cursor:pointer;font-size:.8rem;padding:0;margin-top:6px}
-.ed-ajout{font:inherit;font-size:.82rem;border:1px dashed #a8a29e;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;margin-top:8px}
-#ed-sortie{width:100%;min-height:220px;font-family:ui-monospace,monospace;font-size:.82rem;border:1px solid #d6d3d1;border-radius:8px;padding:10px;background:#fff;box-sizing:border-box;white-space:pre}
-.ed-ok{color:#15803d}.ed-ko{color:#b91c1c}
-.ed-boutons{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
-.ed-boutons .btn{font:inherit;border:1px solid #1c1917;border-radius:8px;padding:8px 16px;cursor:pointer;background:#1c1917;color:#fff}
-.ed-boutons .btn.sec{background:#fff;color:#1c1917}
-.ed-aide{font-size:.78rem;color:#78716c;margin:4px 0 0}
+.ed-tabs{display:flex;gap:.5rem;margin:0 0 1.25rem;flex-wrap:wrap}
+.ed-tabs button{font:inherit;font-weight:750;border:1px solid var(--ligne);background:var(--blanc);color:var(--marine);border-radius:8px;padding:.6rem 1rem;cursor:pointer}
+.ed-tabs button.actif{background:var(--marine);color:var(--blanc);border-color:var(--marine)}
+.ed-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem 1rem}
+.ed-grille label,.ed-bloc>label{display:block;font-size:.78rem;color:var(--encre-douce);margin-bottom:.2rem;font-weight:650}
+.ed-grille input,.ed-grille select,.ed-bloc input,.ed-bloc select,.ed-bloc textarea{width:100%;font:inherit;font-size:.9rem;border:1px solid var(--ligne);border-radius:8px;padding:.55rem .7rem;background:var(--blanc);color:var(--encre);box-sizing:border-box}
+.ed-grille input:focus,.ed-grille select:focus,.ed-bloc input:focus,.ed-bloc select:focus,.ed-bloc textarea:focus{outline:3px solid var(--or);outline-offset:2px}
+.ed-bloc{border:1px solid var(--ligne);border-radius:var(--rayon);padding:1rem 1.1rem;margin:1rem 0;background:var(--blanc);box-shadow:0 4px 14px rgba(23,50,77,.04)}
+.ed-bloc h4{margin:0 0 .6rem;font-size:1rem;color:var(--marine)}
+.ed-ligne{border-top:1px dashed var(--ligne);padding:.8rem 0;margin-top:.3rem}
+.ed-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem .8rem}
+.ed-sup{background:none;border:none;color:#a43b3b;cursor:pointer;font-size:.8rem;padding:0;margin-top:.4rem}
+.ed-ajout{font:inherit;font-size:.82rem;font-weight:750;border:1px dashed var(--sarcelle);color:var(--sarcelle);background:var(--sarcelle-pale);border-radius:8px;padding:.5rem .8rem;cursor:pointer;margin-top:.6rem}
+#ed-sortie,#ed-import{width:100%;min-height:220px;font-family:ui-monospace,monospace;font-size:.82rem;border:1px solid var(--ligne);border-radius:8px;padding:.8rem;background:var(--blanc);color:var(--encre);box-sizing:border-box;white-space:pre}
+#ed-import{min-height:110px}
+.ed-ok{color:var(--sarcelle)}.ed-ko{color:#a43b3b}
+.ed-boutons{display:flex;gap:.6rem;margin:.8rem 0;flex-wrap:wrap}
+.ed-boutons .btn{font:inherit;font-weight:750;border:1px solid var(--marine);border-radius:8px;padding:.6rem 1rem;cursor:pointer;background:var(--marine);color:var(--blanc)}
+.ed-boutons .btn.sec{background:var(--blanc);color:var(--marine);border-color:var(--ligne)}
+.ed-aide{font-size:.8rem;color:var(--encre-douce);margin:.3rem 0 0}
 .ed-cache{display:none}
 </style>
 </head>
 <body>
-<header>
-<div class="conteneur barre">
-<a class="logo" href="index.html">conjuguer<span class="sous">lire les conseils municipaux en travers du temps</span></a>
-<div class="selecteur"><a class="btn" href="index.html" style="font-size:.85rem">← Accueil</a></div>
+<header class="site-header">
+<div class="wrap header-inner">
+<a class="brand" href="index.html" aria-label="conjuguer, accueil"><span class="brand-mark" aria-hidden="true">co</span><span><strong>conjuguer</strong><small>Conseils municipaux · Nord-Isère</small></span></a>
+<nav class="main-nav" aria-label="Navigation principale"><a href="index.html">Accueil</a><a href="territoires.html">Territoires</a><a href="docs/contribuer.html">Contribuer</a><a href="editeur.html" aria-current="page">Éditeur JSON</a></nav>
 </div>
 </header>
-<main class="conteneur">
-<h1>🧰 Éditeur JSON (formulaire)</h1>
-<p class="intro">Remplissez les champs : le fichier JSON se fabrique en dessous, prêt à déposer dans <code>data/</code>.
-Sauf indication contraire, aucun champ n'est envoyé nulle part : tout se passe dans votre navigateur.</p>
+<main id="contenu">
+<section class="page-head"><div class="wrap"><p class="eyebrow">Outil local</p><h1>Éditeur JSON</h1>
+<p class="intro">Fabriquez ou corrigez une fiche collectivité ou une ligne de presse. Aucun champ n'est envoyé nulle part : tout se passe dans votre navigateur.</p>
+<ul class="tags"><li>Communes</li><li>Intercommunalités</li><li>Presse</li></ul></div></section>
+<div class="wrap section">
 
 <div class="ed-tabs">
 <button id="tab-col" class="actif" onclick="edOnglet('col')">Fichier collectivité</button>
@@ -47,14 +50,15 @@ Sauf indication contraire, aucun champ n'est envoyé nulle part : tout se passe 
 <!-- ================= ONGLET COLLECTIVITÉ ================= -->
 <div id="panneau-col">
 <p class="ed-aide">Crée ou modifie un fichier <code>data/&lt;collectivité&gt;.json</code> (commune ou intercommunalité).
-Pour une intercommunalité, mettez <em>Conseil communautaire</em> dans « Nom » et cochez « Conseil communautaire » sur les événements concernés.</p>
+Pour une intercommunalité, conservez son nom exact dans « Nom » pour obtenir <code>ccbd.json</code> ou <code>lysed.json</code>, et cochez « Conseil communautaire » sur les événements concernés.</p>
 
 <div class="ed-bloc">
 <h4>1 · Identité</h4>
 <div class="ed-grille">
 <div><label>Nom *</label><input id="c-nom" oninput="edMaj()" placeholder="Optevoz / CC Les Balcons du Dauphiné"></div>
+<div><label>Type</label><select id="c-type" onchange="edMaj()"><option value="commune">Commune</option><option value="intercommunalité">Intercommunalité</option></select></div>
 <div><label>EPCI</label><select id="c-epci" onchange="edMaj()">
-<option value="">— aucun —</option>
+<option value="">Aucun</option>
 <option value="ccbd">CC Les Balcons du Dauphiné</option>
 <option value="lysed">CC Lyon Saint-Exupéry en Dauphiné (LYSED)</option>
 </select></div>
@@ -83,7 +87,7 @@ Pour une intercommunalité, mettez <em>Conseil communautaire</em> dans « Nom »
 l'article se rangera tout seul dans la frise du sujet.</p>
 <div class="ed-bloc">
 <div class="ed-grille">
-<div><label>Commune *</label><input id="p-commune" list="dl-communes" oninput="edMaj()" placeholder="Optevoz"></div>
+<div><label>Collectivité *</label><input id="p-commune" list="dl-communes" oninput="edMaj()" placeholder="Optevoz"></div>
 <div><label>Identifiant du sujet *</label><input id="p-sujet" oninput="edMaj()" placeholder="salle"></div>
 <div><label>Date de l'article *</label><input id="p-date" type="date" onchange="edMaj()"></div>
 <div><label>Source *</label><input id="p-source" oninput="edMaj()" placeholder="Dauphiné Libéré"></div>
@@ -114,13 +118,13 @@ l'article se rangera tout seul dans la frise du sujet.</p>
 <textarea id="ed-import" style="width:100%;min-height:110px;font-family:ui-monospace,monospace;font-size:.82rem;border:1px solid #d6d3d1;border-radius:8px;padding:10px;box-sizing:border-box"></textarea>
 <div class="ed-boutons" style="margin-top:8px"><button class="btn sec" onclick="edImporter()">Charger dans le formulaire</button></div>
 </div>
+</div>
 </main>
-<footer><div class="conteneur">
-<p>« conjuguer » · éditeur JSON local, aucune donnée ne quitte votre navigateur · <a href="docs/contribuer.html">Contribuer</a></p>
-</div></footer>
+<footer class="site-footer"><div class="wrap footer-grid"><div><h2>conjuguer</h2><p>Éditeur JSON local, aucune donnée ne quitte votre navigateur.</p></div><div><h2>Ressources</h2><p><a href="docs/contribuer.html">Guide de contribution</a><br><a href="index.html">Retour à l'accueil</a></p></div><div><h2>Collectivités</h2><p>Communes et intercommunalités sont éditables avec le même formulaire.</p></div></div></footer>
 <script>
 "use strict";
 var COMMUNES=[%%COMMUNES_JS%%];
+var FICHIERS_INTERCOS={"CC Les Balcons du Dauphiné":"ccbd","CC Lyon Saint-Exupéry en Dauphiné (LYSED)":"lysed"};
 
 function slug(t){
   return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase();
@@ -130,7 +134,7 @@ function val(id){return document.getElementById(id).value.trim();}
 function dateOk(d){return /^\d{4}-\d{2}-\d{2}$/.test(d);}
 
 /* ---------- état du formulaire collectivité ---------- */
-function edExempleCol(){return {nom:"CC Les Balcons du Dauphiné",epci:"ccbd",mode:"Comptes rendus intégraux (1 PDF = 1 séance)",source:"Site de la communauté de communes",note:"Exemple prérempli : remplacez ou corrigez, puis téléchargez data/ccbd.json.",
+function edExempleCol(){return {nom:"CC Les Balcons du Dauphiné",type:"intercommunalité",epci:"ccbd",mode:"Comptes rendus intégraux (1 PDF = 1 séance)",source:"Site de la communauté de communes",note:"Exemple prérempli : remplacez ou corrigez, puis téléchargez data/ccbd.json.",
   seances:[{date:"2025-06-13",themes:["Budget","Voirie"]}],
   sujets:[{id:"cc-plui",emoji:"🗺️",titre:"PLUi intercommunal",desc:"Exemple de sujet communautaire, suivi à travers les séances du conseil.",
     events:[{date:"2025-06-13",text:"Présentation de l'avancement du PLUi en conseil communautaire.",url:"",org:"Conseil communautaire"}]}]};}
@@ -153,6 +157,7 @@ function rendSeance(i){
   return '<div class="ed-ligne"><div class="ed-mini">'
   +'<div><label>Date (AAAA-MM-JJ)</label><input type="date" value="'+echapper(s.date)+'" onchange="edSeance('+i+',\'date\',this.value)"></div>'
   +'<div><label>Thèmes (séparés par des virgules)</label><input value="'+echapper(s.themes.join(", "))+'" oninput="edSeance('+i+',\'themes\',this.value)"></div>'
+  +'<div><label>URL source (facultatif)</label><input value="'+echapper(s.url||"")+'" placeholder="https://…" oninput="edSeance('+i+',\'url\',this.value)"></div>'
   +'</div><button class="ed-sup" onclick="edSupprSeance('+i+')">✕ Supprimer cette séance</button></div>';
 }
 function rendEvent(si,i){
@@ -177,6 +182,7 @@ function rendSujet(i){
 }
 function rendTout(){
   document.getElementById("c-nom").value=etat.nom;
+  document.getElementById("c-type").value=etat.type||"commune";
   document.getElementById("c-epci").value=etat.epci||"";
   document.getElementById("c-mode").value=etat.mode||"";
   document.getElementById("c-source").value=etat.source||"";
@@ -186,7 +192,7 @@ function rendTout(){
 }
 
 /* ---------- mutateurs ---------- */
-function edAjoutSeance(){etat.seances.push({date:"",themes:[]});rendTout();edMaj();}
+function edAjoutSeance(){etat.seances.push({date:"",themes:[],url:""});rendTout();edMaj();}
 function edSupprSeance(i){etat.seances.splice(i,1);rendTout();edMaj();}
 function edSeance(i,k,v){etat.seances[i][k]=(k==="themes")?v.split(",").map(function(x){return x.trim();}).filter(Boolean):v;edMaj();}
 function edAjoutSujet(){etat.sujets.push({id:"",emoji:"📌",titre:"",desc:"",events:[]});rendTout();edMaj();}
@@ -204,7 +210,7 @@ function edMaj(){
   var obj,nomFichier,erreurs=[];
 
   if(modeCourant==="col"){
-    etat.nom=val("c-nom");etat.epci=val("c-epci");etat.mode=val("c-mode");
+    etat.nom=val("c-nom");etat.type=val("c-type");etat.epci=val("c-epci");etat.mode=val("c-mode");
     etat.source=val("c-source");etat.note=val("c-note");
     if(!etat.nom)erreurs.push("Le nom est obligatoire.");
     etat.seances.forEach(function(s,i){
@@ -221,11 +227,12 @@ function edMaj(){
       });
     });
     obj={nom:etat.nom};
+    if(etat.type)obj.type=etat.type;
     if(etat.epci)obj.epci=etat.epci;
     if(etat.mode)obj.mode_publication=etat.mode;
     if(etat.source)obj.source=etat.source;
     if(etat.note)obj.note=etat.note;
-    obj.seances=etat.seances.map(function(s){return {date:s.date,themes:s.themes};});
+    obj.seances=etat.seances.map(function(s){var se={date:s.date,themes:s.themes};if(s.url)se.url=s.url;return se;});
     obj.sujets=etat.sujets.map(function(s){
       var su={id:s.id,emoji:s.emoji,titre:s.titre};
       if(s.desc)su.desc=s.desc;
@@ -237,11 +244,11 @@ function edMaj(){
       });
       return su;
     });
-    nomFichier=(slug(etat.nom)||"collectivite")+".json";
+    nomFichier=(FICHIERS_INTERCOS[etat.nom]||slug(etat.nom)||"collectivite")+".json";
   }else{
     var art={commune:val("p-commune"),sujet:val("p-sujet"),date:val("p-date"),source:val("p-source"),titre:val("p-titre")};
     var url=val("p-url"),note=val("p-note");
-    if(!art.commune)erreurs.push("Commune obligatoire.");
+    if(!art.commune)erreurs.push("Collectivité obligatoire.");
     if(!art.sujet)erreurs.push("Identifiant du sujet obligatoire.");
     if(!dateOk(art.date))erreurs.push("Date invalide ou manquante.");
     if(!art.source)erreurs.push("Source obligatoire.");
@@ -280,8 +287,8 @@ function edImporter(){
   if(!txt.trim())return;
   try{var d=JSON.parse(txt);}catch(e){alert("JSON illisible : "+e.message);return;}
   if(!d.nom||!Array.isArray(d.seances)){alert("Ce fichier ne ressemble pas à un fichier de collectivité (nom + seances attendus).");return;}
-  etat={nom:d.nom||"",epci:d.epci||"",mode:d.mode_publication||"",source:d.source||"",note:d.note||"",
-    seances:(d.seances||[]).map(function(s){return {date:s.date||"",themes:(s.themes||[]).slice()};}),
+  etat={nom:d.nom||"",type:d.type||"commune",epci:d.epci||"",mode:d.mode_publication||"",source:d.source||"",note:d.note||"",
+    seances:(d.seances||[]).map(function(s){return {date:s.date||"",themes:(s.themes||[]).slice(),url:s.url||""};}),
     sujets:(d.sujets||[]).map(function(s){return {id:s.id||"",emoji:s.emoji||"📌",titre:s.titre||"",desc:s.desc||"",
       events:(s.events||[]).map(function(e){return {date:e.date||"",text:e.text||"",url:e.url||"",org:e.org||""};})};})};
   rendTout();edMaj();
