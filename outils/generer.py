@@ -161,6 +161,13 @@ var SUJET_ID={json.dumps(sujet_id)};
 # ---- pages ----
 
 def page_accueil():
+    """Page d'accueil versionnée, reprise de la maquette validée."""
+    with open(os.path.join(RACINE, "outils", "accueil.html"), encoding="utf-8") as f:
+        return f.read()
+
+
+def page_territoires():
+    """Ancien accueil, conservé comme annuaire de toutes les collectivités."""
     lignes = []
     for t in territoires:
         items = []
@@ -176,7 +183,7 @@ def page_accueil():
 <h2><a href="interco/{t['id']}/">{t["nom"]}</a> <span class="petit">({t["nb_communes"]} communes)</span></h2>
 <ul class="liste-communes">{''.join(items)}</ul>
 </section>""")
-    return entete("Accueil") + f"""
+    return entete("Territoires") + f"""
 <main class="conteneur">
 <h1>Lire les conseils municipaux en travers du temps</h1>
 <p class="intro">Chaque conseil est publié séance par séance. « conjuguer » propose l'autre lecture : par <strong>sujet</strong>, à travers le temps.
@@ -422,7 +429,10 @@ data/                ← les données (la source de vérité)
   config.json        "repo": "utilisateur/depot" (active le bouton d'édition GitHub)
 outils/
   generer.py         le générateur (python3, aucune dépendance)
+  accueil.html       gabarit de la page d'accueil et de ses rails
 docs/                ← site généré ET publié par GitHub Pages (ne pas éditer à la main)
+  index.html         accueil à rails, généré depuis outils/accueil.html
+  territoires.html   annuaire de toutes les collectivités
   docs/pdf/<commune>/   les PDF archivés (préservés par la régénération)
 ```
 
@@ -485,6 +495,8 @@ def main():
         f.write(CSS)
     with open(os.path.join(SITE, "index.html"), "w", encoding="utf-8") as f:
         f.write(page_accueil())
+    with open(os.path.join(SITE, "territoires.html"), "w", encoding="utf-8") as f:
+        f.write(page_territoires())
     for t in territoires:
         rep = os.path.join(SITE, "interco", t["id"])
         os.makedirs(rep, exist_ok=True)

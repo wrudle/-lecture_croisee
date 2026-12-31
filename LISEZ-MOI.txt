@@ -1,0 +1,29 @@
+CONJUGUER — ACCUEIL À RAILS, VERSION TESTÉE LE 31/12/2026
+
+Contenu de l'archive :
+- outils/accueil.html : la version jointe, avec les liens des collectivités et la navigation.
+- outils/generer.py : le générateur qui produit l'accueil depuis ce gabarit.
+- docs/index.html : le nouvel accueil déjà généré.
+- docs/territoires.html : l'ancien accueil, conservé comme annuaire.
+- README.md : documentation du générateur mise à jour.
+
+MISE À JOUR DEPUIS UNE COPIE LOCALE DU DÉPÔT
+1. Faire une copie de sauvegarde du dépôt ou créer une branche.
+2. Extraire cette archive à la racine du dépôt -lecture_croisee, en acceptant le remplacement des fichiers existants.
+3. Depuis la racine du dépôt, lancer : python3 outils/generer.py
+   Le script préserve docs/pdf/ et reconstruit les autres pages.
+4. Vérifier docs/index.html et docs/territoires.html.
+5. Valider puis pousser les changements sur main avec GitHub Desktop ou Git.
+   GitHub Pages publiera le dossier docs/ selon la configuration existante.
+
+Vérifications déjà effectuées :
+- deux générations successives produisent des fichiers identiques ;
+- 17 liens de collectivités sont présents dans les rails ;
+- toutes les destinations locales de la page d'accueil existent ;
+- la feuille de style et les contenus de la version jointe sont conservés, hors liens, navigation et style discret des liens.
+
+Limite connue :
+Les fiches des rails restent écrites dans outils/accueil.html. Elles ne sont pas encore alimentées automatiquement par data/*.json. Les pages communales et les pages sujet continuent, elles, à être générées depuis les JSON.
+
+Blocage rencontré :
+L'API GitHub connectée à Vibe renvoie 403 Resource not accessible by integration lors de la création de branche. Aucun fichier n'a été poussé et le site public n'a pas été modifié par Vibe.
