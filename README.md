@@ -14,11 +14,13 @@ data/                ← les données (la source de vérité)
   territoires.json   liste des intercos et communes
   optevoz.json       1 commune = 1 fichier (séances + sujets)
   morestel.json
+  ccbd.json        données propres au conseil communautaire CCBD
+  lysed.json       données propres au conseil communautaire LYSED
   presse.json        articles de presse rattachés aux sujets
   config.json        "repo": "utilisateur/depot" (active le bouton d'édition GitHub)
 outils/
   generer.py         le générateur (python3, aucune dépendance)
-  accueil.html       gabarit de la page d'accueil et de ses rails
+  accueil.html       gabarit de l'accueil et source des styles communs
 docs/                ← site généré ET publié par GitHub Pages (ne pas éditer à la main)
   index.html         accueil à rails, généré depuis outils/accueil.html
   territoires.html   annuaire de toutes les collectivités
@@ -51,6 +53,11 @@ L'article se range automatiquement dans la frise du sujet, à sa date.
 Chaque commune du territoire a déjà sa page (statut « à alimenter »). Créez `data/<commune>.json`
 sur le modèle d'`optevoz.json` (comptes rendus intégraux) ou `morestel.json` (délibérations
 individuelles), puis régénérez : la page se remplit seule.
+
+## Alimenter une intercommunalité
+Les intercommunalités sont des collectivités à part entière. Leurs séances, sujets et événements
+sont saisis dans `data/ccbd.json` ou `data/lysed.json`, et leurs PDF dans `docs/pdf/ccbd/` ou
+`docs/pdf/lysed/`. La liste des communes membres reste accessible dans un second niveau de page.
 
 ## Stockage
 - **Site** (HTML + JSON) : quelques centaines de Ko.
