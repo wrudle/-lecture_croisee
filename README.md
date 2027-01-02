@@ -72,8 +72,10 @@ ses documents. Il n'y a plus de `presse.json` séparé.
 La `nature` précise le document : `pdf`, `page_web`, `article_presse`, `interview_audio`, `image`,
 `video` ou `autre`. Elle ne crée pas une catégorie supplémentaire.
 
-### Documents et occurrences
+### Sujets, documents et occurrences
 
+- L'émoticône d'un sujet est facultative. Elle peut être modifiée ou effacée dans le formulaire,
+  y compris pour un sujet déjà existant. Sans émoticône, seul le titre est affiché.
 - `date` est la date du document ou de la séance.
 - `date_evenement` est facultative lorsqu'elle diffère, par exemple une signature avant la publication
   de l'article. La frise utilise la date de l'événement et affiche aussi la date du document.
@@ -91,8 +93,11 @@ La `nature` précise le document : `pdf`, `page_web`, `article_presse`, `intervi
 2. Ouvrez `docs/contribuer.html#editeur` et choisissez la collectivité.
 3. Choisissez la catégorie et la nature, remplissez les dates et les sources. Créez un nouveau sujet
    directement dans le formulaire si nécessaire, puis cochez les sujets concernés.
-4. Cliquez sur **Enregistrer le document dans le JSON**, puis sur **Télécharger le fichier**.
-5. Remplacez le fichier correspondant dans `data/`.
+4. Cliquez sur **Enregistrer le document dans le JSON**. Le récapitulatif de tous les sujets et de
+   toutes leurs occurrences déjà enregistrées est alors actualisé.
+5. Cliquez sur **Enregistrer sur l'ordinateur…** et choisissez le fichier `data/<collectivité>.json`
+   à remplacer. Si le navigateur ne propose pas l'enregistrement direct, utilisez **Télécharger le
+   fichier**, puis remplacez manuellement le fichier correspondant dans `data/`.
 6. Depuis la racine du dépôt, lancez :
 
 ```
@@ -100,8 +105,10 @@ py outils\generer.py
 ```
 
 Le formulaire fonctionne entièrement dans le navigateur. Les champs JSON non reconnus sont conservés
-lors d'un import et d'une modification. Vérifiez les droits de reproduction avant de publier une copie
-intégrale d'un article, d'une image ou d'une interview.
+lors d'un import et d'une modification. L'enregistrement direct utilise le sélecteur de fichiers de
+Chrome ou Edge : vous choisissez vous-même le fichier à écraser et Windows demande confirmation.
+Aucun chemin n'est imposé silencieusement. Vérifiez les droits de reproduction avant de publier une
+copie intégrale d'un article, d'une image ou d'une interview.
 
 ## Régénération et déploiement
 

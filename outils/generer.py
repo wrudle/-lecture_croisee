@@ -348,6 +348,8 @@ def blocs_seances(nom, d, pdf_cle=None):
 def cartes_sujets(nom, d):
     sujets = []
     for su in d.get("sujets", []):
+        emoji = su.get("emoji", "")
+        emoji_html = f'<span class="emoji">{emoji}</span>' if emoji else ""
         occurrences = occurrences_pour_sujet(d, su["id"])
         n_off = sum(1 for doc, _ in occurrences if est_officiel(doc))
         n_autre = len(occurrences) - n_off
@@ -358,7 +360,7 @@ def cartes_sujets(nom, d):
         )
         sujets.append(f"""<li>
 <a class="carte-sujet{interco}" href="sujet-{su['id']}.html">
-<div class="ligne1"><span class="emoji">{su['emoji']}</span><span class="titre">{su['titre']}</span>
+<div class="ligne1">{emoji_html}<span class="titre">{su['titre']}</span>
 <span class="badge">{badge}</span></div>
 <p>{su.get('desc', '')}</p>
 </a></li>""")
@@ -401,6 +403,8 @@ def page_commune(nom, d):
 
 def page_sujet(nom, d, su, pdf_cle=None):
     cle = pdf_cle or slug(nom)
+    emoji = su.get("emoji", "")
+    titre_complet = f"{emoji} {su['titre']}" if emoji else su["titre"]
     occurrences = occurrences_pour_sujet(d, su["id"])
     occurrences.sort(key=lambda couple: (date_occurrence(couple[0]), couple[0].get("date", "")))
     items = []
@@ -433,7 +437,7 @@ def page_sujet(nom, d, su, pdf_cle=None):
     dates = [date_occurrence(doc) for doc, _ in occurrences]
     periode = f"{dates[0][:4]} → {dates[-1][:4]}" if dates else "à alimenter"
     head = page_head(
-        f"Sujet · {nom}", f"{su['emoji']} {su['titre']}", su.get("desc", ""),
+        f"Sujet · {nom}", titre_complet, su.get("desc", ""),
         [
             f"{n_off} {pluriel(n_off, 'compte rendu')}",
             f"{n_autre} {pluriel(n_autre, 'autre source')}",

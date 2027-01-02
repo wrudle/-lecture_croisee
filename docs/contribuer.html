@@ -141,7 +141,7 @@
 </div>
 
 <h4 style="margin-top:1.2rem">Sujets et occurrences</h4>
-<p class="ed-aide">Cochez les sujets concernés. Le texte et l'URL peuvent être propres à chaque occurrence. Pour « Presse et autres sources », au moins un sujet est obligatoire.</p>
+<p class="ed-aide">Cochez les sujets concernés. Le texte et l'URL peuvent être propres à chaque occurrence. Pour « Presse et autres sources », au moins un sujet est obligatoire. L'émoticône est facultative et peut être modifiée ou effacée pour chaque sujet.</p>
 <div id="d-sujets-liste"></div>
 <div class="ed-nouveau-sujet" id="nouveau-sujet">
 <h4>Créer un nouveau sujet sans quitter ce document</h4>
@@ -154,15 +154,20 @@
 <div class="ed-boutons"><button type="button" class="ed-ajout" onclick="edAjoutSujet()">+ Ajouter ce sujet et le cocher pour le document</button></div>
 <p id="n-etat" class="ed-aide"></p>
 </div>
+<details class="ed-inventaire" open>
+<summary>Tous les sujets et occurrences déjà enregistrés · <span id="ed-inventaire-resume"></span></summary>
+<p class="ed-aide">Cette liste contient tous les documents du JSON, y compris les autres documents. Les modifications non enregistrées du document en cours n'y apparaissent pas. Elle est actualisée après chaque enregistrement.</p>
+<div id="ed-inventaire-liste" class="ed-inventaire-liste"></div>
+</details>
 <div class="ed-boutons"><button type="button" class="btn" onclick="edSauverDocument()">Enregistrer le document dans le JSON</button><span id="d-etat" class="ed-aide"></span></div>
 </div>
 
 <h2>Résultat</h2>
-<p class="ed-aide">Le JSON complet de la collectivité est recalculé après chaque enregistrement. Un document en cours non enregistré n'y est pas encore inclus.</p>
+<p class="ed-aide">Le JSON complet de la collectivité est recalculé après chaque enregistrement. Un document en cours non enregistré n'y est pas encore inclus. Sur Chrome ou Edge, l'enregistrement direct propose de choisir le fichier à remplacer sur l'ordinateur ; sur les autres navigateurs, le téléchargement classique est utilisé.</p>
 <p id="ed-fichier" class="ed-aide"></p>
 <textarea id="ed-sortie" readonly></textarea>
 <p id="ed-etat" class="ed-ok"></p>
-<div class="ed-boutons"><button type="button" class="btn" onclick="edCopier()">⧉ Copier le JSON</button><button type="button" class="btn sec" onclick="edTelecharger()">⬇ Télécharger le fichier</button><button type="button" class="btn sec" onclick="edRecharger()">↺ Recharger les données enregistrées</button></div>
+<div class="ed-boutons"><button type="button" class="btn" onclick="edEnregistrerSurOrdinateur()">💾 Enregistrer sur l'ordinateur…</button><button type="button" class="btn sec" onclick="edCopier()">⧉ Copier le JSON</button><button type="button" class="btn sec" onclick="edTelecharger()">⬇ Télécharger le fichier</button><button type="button" class="btn sec" onclick="edRecharger()">↺ Recharger les données enregistrées</button></div>
 
 <h2>Importer un JSON unifié</h2>
 <div class="ed-bloc"><p class="ed-aide">Sélectionnez un fichier <code>data/&lt;collectivité&gt;.json</code> ou collez son contenu. Le fichier reste local.</p>
@@ -270,7 +275,7 @@ function edRendreDocument(){
   document.getElementById("d-themes").value=(documentCourant.themes||[]).join(", ");
   document.getElementById("d-afficher").checked=documentCourant.afficher_dans_seances!==false;
   document.getElementById("d-mode").textContent=indexDocument>=0?"· modification":"· nouveau";
-  documentModifie=false;edRendreSujets();edRendreListeDocuments();edMaj();
+  documentModifie=false;edRendreSujets();edRendreInventaire();edRendreListeDocuments();edMaj();
 }
 function edRendreListeDocuments(){
   var select=document.getElementById("d-liste"),html='<option value="">Aucun document sélectionné</option>';
@@ -281,18 +286,54 @@ function edRendreListeDocuments(){
   });
   select.innerHTML=html;select.value=indexDocument>=0?String(indexDocument):"";
 }
+function dateFr(d){if(!dateOk(d))return d||"sans date";var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0];}
 function edRendreSujets(){
   var conteneur=document.getElementById("d-sujets-liste"),html="";
   if(!etat.sujets.length)html='<p class="ed-aide">Aucun sujet pour cette collectivité. Créez-en un dans l’encadré ci-dessous.</p>';
   etat.sujets.forEach(function(sujet,i){
-    var occ=occurrencePour(sujet.id),checked=!!occ;
-    html+='<div class="ed-sujet-occurrence"><label class="ed-sujet-tete"><input type="checkbox" onchange="edBasculerOccurrence('+i+',this.checked)" '+(checked?"checked":"")+'> '+echapper(sujet.emoji||"📌")+" "+echapper(sujet.titre)+" <small>("+echapper(sujet.id)+")</small></label>";
+    var occ=occurrencePour(sujet.id),checked=!!occ,emoji=sujet.emoji?echapper(sujet.emoji)+" ":"";
+    html+='<div class="ed-sujet-occurrence"><div class="ed-sujet-tete"><label class="ed-sujet-case"><input type="checkbox" onchange="edBasculerOccurrence('+i+',this.checked)" '+(checked?"checked":"")+'> '+emoji+"<span>"+echapper(sujet.titre)+" <small>("+echapper(sujet.id)+")</small></span></label>";
+    html+='<label class="ed-emoji-champ">Émoticône <input value="'+echapper(sujet.emoji||"")+'" maxlength="32" placeholder="Aucune" aria-label="Émoticône du sujet '+echapper(sujet.titre)+'" onchange="edModifierEmojiSujet('+i+',this.value)"></label></div>';
     html+='<div class="ed-sujet-champs'+(checked?"":" ed-cache")+'" id="ed-occ-champs-'+i+'">';
     html+='<div><label>Texte de l’occurrence</label><input value="'+echapper(occ?occ.texte||"":"") +'" oninput="edModifierOccurrence('+i+',\'texte\',this.value)" placeholder="Ce qui est dit ou montré pour ce sujet"></div>';
     html+='<div><label>URL propre à cette occurrence</label><input value="'+echapper(occ?occ.url||"":"") +'" oninput="edModifierOccurrence('+i+',\'url\',this.value)" placeholder="Facultatif"></div>';
     html+='</div><label class="ed-case'+(checked?"":" ed-cache")+'" id="ed-occ-org-'+i+'" style="margin:.45rem 0 0 1.5rem"><input type="checkbox" '+(occ&&occ.org?"checked":"")+' onchange="edModifierOccurrence('+i+',\'org\',this.checked?\'Conseil communautaire\':\'\')"> Conseil communautaire</label></div>';
   });
   conteneur.innerHTML=html;
+}
+function edRendreInventaire(){
+  var conteneur=document.getElementById("ed-inventaire-liste");if(!conteneur)return;
+  var resume=document.getElementById("ed-inventaire-resume"),html="",total=0;
+  etat.sujets.forEach(function(sujet){
+    var occurrences=[];
+    etat.documents.forEach(function(doc){
+      (doc.occurrences||[]).forEach(function(occ){if(occ.sujet===sujet.id)occurrences.push({doc:doc,occ:occ});});
+    });
+    total+=occurrences.length;
+    var emoji=sujet.emoji?echapper(sujet.emoji)+" ":"";
+    html+='<section class="ed-inventaire-sujet"><h5>'+emoji+echapper(sujet.titre)+' <small>('+echapper(sujet.id)+' · '+occurrences.length+' occurrence'+(occurrences.length>1?"s":"")+')</small></h5>';
+    if(!occurrences.length)html+='<p class="ed-aide">Aucune occurrence enregistrée.</p>';
+    else{
+      html+='<ul>';
+      occurrences.forEach(function(item){
+        var doc=item.doc,occ=item.occ,date=dateFr(doc.date_evenement||doc.date),nature=NATURES[doc.nature]||NATURES.autre;
+        var categorie=estOfficiel(doc)?"Compte rendu officiel":"Presse et autres sources";
+        var texte=String(occ.texte||"").trim()||"Texte non renseigné";
+        html+='<li><strong>'+echapper(date)+'</strong> · '+echapper(doc.titre||doc.id||"Document sans titre")+'<br><small>'+echapper(categorie+" · "+nature)+(occ.org?" · "+echapper(occ.org):"")+'</small><br>'+echapper(texte)+(occ.url?'<br><small>URL propre : '+echapper(occ.url)+'</small>':"")+'</li>';
+      });
+      html+='</ul>';
+    }
+    html+='</section>';
+  });
+  if(!etat.sujets.length)html='<p class="ed-aide">Aucun sujet enregistré pour cette collectivité.</p>';
+  conteneur.innerHTML=html;
+  resume.textContent=etat.sujets.length+' sujet'+(etat.sujets.length>1?"s":"")+' · '+total+' occurrence'+(total>1?"s":"");
+}
+function edModifierEmojiSujet(i,v){
+  var sujet=etat.sujets[i];if(!sujet)return;
+  var emoji=String(v||"").trim();if(emoji)sujet.emoji=emoji;else delete sujet.emoji;
+  formulaireModifie=true;notification="Émoticône du sujet « "+sujet.titre+" » modifiée dans le JSON.";
+  edRendreSujets();edRendreInventaire();edMaj();
 }
 function edRendreTout(){edRendreIdentite();edRendreDocument();}
 
@@ -319,12 +360,13 @@ function edAjoutSujet(){
   if(!titre||!id){etatSujet.className="ed-aide ed-ko";etatSujet.textContent="Le titre et l’identifiant sont obligatoires.";return;}
   if(/\s/.test(id)){etatSujet.className="ed-aide ed-ko";etatSujet.textContent="L’identifiant ne doit pas contenir d’espace.";return;}
   if(etat.sujets.some(function(s){return s.id===id;})){etatSujet.className="ed-aide ed-ko";etatSujet.textContent="Cet identifiant existe déjà.";return;}
-  etat.sujets.push({id:id,emoji:val("n-emoji")||"📌",titre:titre,desc:val("n-desc")});
+  var sujet={id:id,titre:titre,desc:val("n-desc")},emoji=val("n-emoji");if(emoji)sujet.emoji=emoji;
+  etat.sujets.push(sujet);
   documentCourant.occurrences.push({sujet:id,texte:"",_original:null});
-  ["n-titre","n-id","n-desc"].forEach(function(x){document.getElementById(x).value="";});
-  document.getElementById("n-emoji").value="📌";identifiantSujetManuel=false;
+  ["n-titre","n-id","n-desc","n-emoji"].forEach(function(x){document.getElementById(x).value="";});
+  identifiantSujetManuel=false;
   etatSujet.className="ed-aide ed-ok";etatSujet.textContent="Sujet « "+titre+" » ajouté et coché.";
-  formulaireModifie=true;documentModifie=true;notification="";edRendreSujets();edMaj();
+  formulaireModifie=true;documentModifie=true;notification="";edRendreSujets();edRendreInventaire();edMaj();
 }
 
 function edLireDocument(){
@@ -410,13 +452,29 @@ function edMaj(){
   if(documentModifie)messages.push("Le document en cours n’est pas encore enregistré.");
   if(notification)messages.push(notification);
   if(erreurs.length){etatHtml.className="ed-ko";etatHtml.textContent="⚠ "+erreurs.concat(messages).join(" ");}
-  else{etatHtml.className=documentModifie?"ed-attente":"ed-ok";etatHtml.textContent=(documentModifie?"⚠ ":"✓ ")+messages.join(" ")+(messages.length?" ":"")+(sortie.value?"JSON prêt à télécharger.":"Sélectionnez une collectivité.");}
+  else{etatHtml.className=documentModifie?"ed-attente":"ed-ok";etatHtml.textContent=(documentModifie?"⚠ ":"✓ ")+messages.join(" ")+(messages.length?" ":"")+(sortie.value?"JSON prêt à enregistrer.":"Sélectionnez une collectivité.");}
   window.__nomFichier=nomFichierCol(etat.nom);
 }
 function edCopier(){var t=document.getElementById("ed-sortie");if(!t.value)return;t.select();try{document.execCommand("copy");}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(t.value);}
-function edTelecharger(){
+async function edEnregistrerSurOrdinateur(){
   edMaj();var sortie=document.getElementById("ed-sortie");if(!sortie.value)return;
-  if(documentModifie&&!confirm("Le document en cours n’est pas enregistré dans le JSON. Télécharger quand même ?"))return;
+  if(documentModifie&&!confirm("Le document en cours n’est pas enregistré dans le JSON. Enregistrer quand même ?"))return;
+  if(!window.showSaveFilePicker){edTelecharger(true);return;}
+  try{
+    var handle=await window.showSaveFilePicker({suggestedName:window.__nomFichier,types:[{description:"JSON de la collectivité",accept:{"application/json":[".json"]}}]});
+    var writable=await handle.createWritable();await writable.write(sortie.value);await writable.close();
+    DONNEES[etat.nom]=copie(etat);formulaireModifie=documentModifie;
+    notification="JSON enregistré sur l’ordinateur sous « "+(handle.name||window.__nomFichier)+" ».";
+    edMaj();
+  }catch(e){
+    if(e&&e.name==="AbortError")return;
+    notification="L’enregistrement direct n’est pas disponible. Le téléchargement classique est utilisé.";
+    edTelecharger(true);
+  }
+}
+function edTelecharger(sansConfirmation){
+  edMaj();var sortie=document.getElementById("ed-sortie");if(!sortie.value)return;
+  if(!sansConfirmation&&documentModifie&&!confirm("Le document en cours n’est pas enregistré dans le JSON. Télécharger quand même ?"))return;
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([sortie.value],{type:"application/json"}));a.download=window.__nomFichier;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},0);
 }
 function edImporter(){
@@ -433,7 +491,7 @@ function edInitialiser(){
   COLLECTIVITES.forEach(function(c){options+='<option value="'+echapper(c.nom)+'">'+echapper(c.nom)+'</option>';});
   document.getElementById("c-nom").innerHTML=options;
   var panneau=document.getElementById("panneau-document");
-  panneau.addEventListener("input",function(e){if(e.target.closest("#nouveau-sujet"))return;edToucheDocument();});
+  panneau.addEventListener("input",function(e){if(e.target.closest("#nouveau-sujet")||e.target.closest(".ed-emoji-champ"))return;edToucheDocument();});
   edNouveauDocument();edRendreTout();
 }
 edInitialiser();

@@ -136,7 +136,7 @@
 </div>
 
 <h4 style="margin-top:1.2rem">Sujets et occurrences</h4>
-<p class="ed-aide">Cochez les sujets concernés. Le texte et l'URL peuvent être propres à chaque occurrence. Pour « Presse et autres sources », au moins un sujet est obligatoire.</p>
+<p class="ed-aide">Cochez les sujets concernés. Le texte et l'URL peuvent être propres à chaque occurrence. Pour « Presse et autres sources », au moins un sujet est obligatoire. L'émoticône est facultative et peut être modifiée ou effacée pour chaque sujet.</p>
 <div id="d-sujets-liste"></div>
 <div class="ed-nouveau-sujet" id="nouveau-sujet">
 <h4>Créer un nouveau sujet sans quitter ce document</h4>
@@ -447,13 +447,29 @@ function edMaj(){
   if(documentModifie)messages.push("Le document en cours n’est pas encore enregistré.");
   if(notification)messages.push(notification);
   if(erreurs.length){etatHtml.className="ed-ko";etatHtml.textContent="⚠ "+erreurs.concat(messages).join(" ");}
-  else{etatHtml.className=documentModifie?"ed-attente":"ed-ok";etatHtml.textContent=(documentModifie?"⚠ ":"✓ ")+messages.join(" ")+(messages.length?" ":"")+(sortie.value?"JSON prêt à télécharger.":"Sélectionnez une collectivité.");}
+  else{etatHtml.className=documentModifie?"ed-attente":"ed-ok";etatHtml.textContent=(documentModifie?"⚠ ":"✓ ")+messages.join(" ")+(messages.length?" ":"")+(sortie.value?"JSON prêt à enregistrer.":"Sélectionnez une collectivité.");}
   window.__nomFichier=nomFichierCol(etat.nom);
 }
 function edCopier(){var t=document.getElementById("ed-sortie");if(!t.value)return;t.select();try{document.execCommand("copy");}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(t.value);}
-function edTelecharger(){
+async function edEnregistrerSurOrdinateur(){
   edMaj();var sortie=document.getElementById("ed-sortie");if(!sortie.value)return;
-  if(documentModifie&&!confirm("Le document en cours n’est pas enregistré dans le JSON. Télécharger quand même ?"))return;
+  if(documentModifie&&!confirm("Le document en cours n’est pas enregistré dans le JSON. Enregistrer quand même ?"))return;
+  if(!window.showSaveFilePicker){edTelecharger(true);return;}
+  try{
+    var handle=await window.showSaveFilePicker({suggestedName:window.__nomFichier,types:[{description:"JSON de la collectivité",accept:{"application/json":[".json"]}}]});
+    var writable=await handle.createWritable();await writable.write(sortie.value);await writable.close();
+    DONNEES[etat.nom]=copie(etat);formulaireModifie=documentModifie;
+    notification="JSON enregistré sur l’ordinateur sous « "+(handle.name||window.__nomFichier)+" ».";
+    edMaj();
+  }catch(e){
+    if(e&&e.name==="AbortError")return;
+    notification="L’enregistrement direct n’est pas disponible. Le téléchargement classique est utilisé.";
+    edTelecharger(true);
+  }
+}
+function edTelecharger(sansConfirmation){
+  edMaj();var sortie=document.getElementById("ed-sortie");if(!sortie.value)return;
+  if(!sansConfirmation&&documentModifie&&!confirm("Le document en cours n’est pas enregistré dans le JSON. Télécharger quand même ?"))return;
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([sortie.value],{type:"application/json"}));a.download=window.__nomFichier;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},0);
 }
 function edImporter(){
@@ -470,7 +486,7 @@ function edInitialiser(){
   COLLECTIVITES.forEach(function(c){options+='<option value="'+echapper(c.nom)+'">'+echapper(c.nom)+'</option>';});
   document.getElementById("c-nom").innerHTML=options;
   var panneau=document.getElementById("panneau-document");
-  panneau.addEventListener("input",function(e){if(e.target.closest("#nouveau-sujet"))return;edToucheDocument();});
+  panneau.addEventListener("input",function(e){if(e.target.closest("#nouveau-sujet")||e.target.closest(".ed-emoji-champ"))return;edToucheDocument();});
   edNouveauDocument();edRendreTout();
 }
 edInitialiser();
