@@ -144,7 +144,7 @@ def lien_pdf(nom, date, chemin, cle=None, masquer_absent=False):
         return '<span class="pdf-absent" title="PDF à déposer ou lien source à compléter">PDF à venir</span>'
     out = []
     for f in fichiers:
-        etiquette = "PDF ↗" if len(fichiers) == 1 else ("PDF a ↗" if "a.pdf" in f else "PDF b ↗")
+        etiquette = "PDF ↗" if len(fichiers) == 1 else ("PDF a ↗" if "a.pdf" in f.lower() else "PDF b ↗")
         out.append(f'<a class="pdf" href="{chemin}pdf/{cle}/{f}" target="_blank" rel="noopener">{etiquette}</a>')
     return " ".join(out)
 
