@@ -1,0 +1,25 @@
+DOCUMENTS DES CONSEILS MUNICIPAUX ET COMMUNAUTAIRES
+
+ARBORESCENCE
+- Un dossier par commune : 53 dossiers, avec exactement le même nom technique que dans docs/commune/.
+- Deux dossiers pour les intercommunalités : ccbd/ et lysed/.
+- Ne pas renommer ces dossiers : le générateur utilise ces identifiants pour retrouver les PDF.
+
+NOM DES FICHIERS
+- Un document pour une séance : AAAA-MM-JJ.pdf
+- Deux documents pour la même séance : AAAA-MM-JJ a.pdf et AAAA-MM-JJ b.pdf
+
+Exemples :
+- 2027-01-15.pdf
+- 2027-01-15 a.pdf
+- 2027-01-15 b.pdf
+
+RÈGLES
+- Utiliser la date de la séance au format AAAA-MM-JJ.
+- Reporter la même date dans seances[].date et, pour les événements concernés, dans events[].date.
+- Écrire l’extension .pdf en minuscules.
+- Ne pas ajouter d’accents ni d’espaces dans les noms de dossiers.
+- Conserver les suffixes « a » et « b » avec une espace avant la lettre, comme dans les exemples.
+- Privilégier le PDF. Pour un autre format, demander une adaptation du générateur avant dépôt.
+
+Les fichiers .gitkeep servent uniquement à conserver les dossiers vides dans Git. Ils peuvent rester : ils ne gênent ni le générateur ni le site. Le générateur préserve tout le dossier docs/pdf/ lors d’une régénération.

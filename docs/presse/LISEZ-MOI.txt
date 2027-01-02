@@ -1,0 +1,26 @@
+COPIES D’ARTICLES DE PRESSE ET AUTRES DOCUMENTS DE PRESSE
+
+ARBORESCENCE PRÉPARÉE
+- Un dossier par commune : 53 dossiers, avec exactement le même nom technique que dans docs/pdf/ et docs/commune/.
+- Deux dossiers pour les intercommunalités : ccbd/ et lysed/.
+- Cette arborescence est préparée pour le prochain chantier « article avec PDF archivé et URL source ». Le générateur ne publie pas encore automatiquement ces fichiers.
+
+CONVENTION DE NOMMAGE PROPOSÉE
+- Un document : AAAA-MM-JJ.pdf
+- Deux documents à la même date : AAAA-MM-JJ a.pdf et AAAA-MM-JJ b.pdf
+- Pour une image, conserver la même base de nom avec .jpg ou .png en minuscules, en attendant l’adaptation du générateur.
+
+Exemples :
+- 2027-01-15.pdf
+- 2027-01-15 a.pdf
+- 2027-01-15 b.pdf
+- 2027-01-15.jpg
+
+RÈGLES
+- Utiliser la date de publication de l’article.
+- Conserver également l’URL de l’article en ligne dans les données de presse.
+- Vérifier les droits de reproduction avant de déposer une copie intégrale.
+- Ne pas renommer les dossiers de collectivités.
+- Noter le nom exact du fichier lors de la saisie, afin de pouvoir le reporter dans le JSON lors du prochain chantier.
+
+Les fichiers .gitkeep conservent les dossiers vides dans Git. Ils peuvent rester : ils ne gênent pas le site.

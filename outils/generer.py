@@ -9,7 +9,7 @@ Lit data/*.json et produit docs/ (HTML + CSS + un peu de JS, aucune dépendance)
 Pour ajouter un compte rendu :
   1. déposer le PDF dans docs/pdf/<commune>/YYYY-MM-DD.pdf ;
   2. ajouter la séance et ses sujets dans data/<commune>.json ;
-  3. relancer ce script : tout le site se régénère (les PDF ne sont PAS effacés).
+  3. relancer ce script : tout le site se régénère (les documents archivés ne sont PAS effacés).
 """
 import glob, json, os, re, shutil, unicodedata
 from collections import defaultdict
@@ -565,14 +565,21 @@ sont saisis dans `data/ccbd.json` ou `data/lysed.json`, et leurs PDF dans `docs/
 
 def main():
     pdf_rep = os.path.join(SITE, "pdf")
+    presse_rep = os.path.join(SITE, "presse")
     if os.path.exists(SITE):
-        # régénérer sans jamais toucher aux PDF archivés
+        # régénérer sans jamais toucher aux documents archivés
         for item in os.listdir(SITE):
-            if item != "pdf":
+            if item not in ("pdf", "presse"):
                 shutil.rmtree(os.path.join(SITE, item)) if os.path.isdir(os.path.join(SITE, item)) else os.remove(os.path.join(SITE, item))
     else:
         os.makedirs(SITE)
     os.makedirs(pdf_rep, exist_ok=True)
+    os.makedirs(presse_rep, exist_ok=True)
+    for t in territoires:
+        cles = [slug(c) for c in t["communes"]] + [t["id"]]
+        for cle in cles:
+            os.makedirs(os.path.join(pdf_rep, cle), exist_ok=True)
+            os.makedirs(os.path.join(presse_rep, cle), exist_ok=True)
     shutil.copytree(DATA, os.path.join(SITE, "data"))
 
     with open(os.path.join(SITE, "style.css"), "w", encoding="utf-8") as f:
