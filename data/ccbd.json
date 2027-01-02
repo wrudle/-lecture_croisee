@@ -11,6 +11,18 @@
       "emoji": "☀️",
       "titre": "Énergies renouvelables et ancienne carrière de Morestel",
       "desc": "Le cadre climatique puis le projet photovoltaïque porté par le conseil communautaire sur le territoire de Morestel."
+    },
+    {
+      "id": "transition",
+      "emoji": "📌",
+      "titre": "Transition",
+      "desc": ""
+    },
+    {
+      "id": "plan-climat",
+      "emoji": "📌",
+      "titre": "Plan Climat",
+      "desc": ""
     }
   ],
   "documents": [
@@ -72,6 +84,21 @@
       "afficher_dans_seances": true,
       "occurrences": [],
       "url": "https://www.balconsdudauphine.fr/app/uploads/2026/12/Liste-des-deliberations.pdf"
+    },
+    {
+      "id": "la-recyclerie-intercommunale-a-ete-livree-a-saint-chef-2026-12-23",
+      "categorie": "presse_et_autres_sources",
+      "nature": "article_presse",
+      "date": "2026-12-23",
+      "titre": "La recyclerie intercommunale a été livrée à Saint-Chef",
+      "source": "Le Dauphiné Libéré",
+      "url": "https://c.ledauphine.com/environnement/2026/12/22/la-recyclerie-intercommunale-a-ete-livree-a-saint-chef",
+      "occurrences": [
+        {
+          "sujet": "plan-climat",
+          "texte": ""
+        }
+      ]
     }
   ]
 }
