@@ -32,10 +32,23 @@
 .ed-document-item{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border:1px solid var(--ligne);border-radius:8px;padding:.55rem .7rem;background:var(--papier)}
 .ed-document-item small{color:var(--encre-douce)}
 .ed-sujet-occurrence{border-top:1px dashed var(--ligne);padding:.75rem 0}
-.ed-sujet-tete{display:flex;gap:.75rem;align-items:center;justify-content:space-between;font-weight:750;color:var(--marine)}
+.ed-sujet-tete{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;font-weight:750;color:var(--marine)}
 .ed-sujet-case{display:flex;gap:.5rem;align-items:center;flex:1;cursor:pointer}
 .ed-emoji-champ{display:flex;gap:.35rem;align-items:center;font-size:.75rem;font-weight:400;white-space:nowrap;color:var(--encre-douce)}
-.ed-emoji-champ input{width:3.5rem;font:inherit;border:1px solid var(--ligne);border-radius:7px;padding:.35rem;text-align:center;background:var(--blanc)}
+.ed-emoji-champ input{width:4rem;font:inherit;border:1px solid var(--ligne);border-radius:7px;padding:.35rem;text-align:center;background:var(--blanc)}
+.ed-emoji-effacer{border:0;background:none;color:#a43b3b;cursor:pointer;font-size:1.1rem;padding:.2rem .35rem}
+.ed-palette{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.65rem}
+.ed-palette span{font-size:.75rem;color:var(--encre-douce)}
+.ed-palette button{font:inherit;font-size:1rem;line-height:1.2;border:1px solid var(--ligne);border-radius:6px;background:var(--blanc);cursor:pointer;padding:.3rem .45rem}
+.ed-palette button:hover{border-color:var(--sarcelle);background:var(--sarcelle-pale)}
+.ed-global-liste{max-height:32rem;overflow:auto;margin-top:.75rem;border-top:1px solid var(--ligne)}
+.ed-global-item{display:flex;gap:.75rem;align-items:center;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid var(--ligne)}
+.ed-global-item>div{min-width:0}
+.ed-global-item strong{color:var(--marine)}
+.ed-global-item small{display:block;color:var(--encre-douce);font-size:.75rem;margin-top:.2rem}
+.ed-global-item button{flex:0 0 auto;font:inherit;font-size:.75rem;font-weight:750;border:1px solid var(--sarcelle);border-radius:7px;background:var(--blanc);color:var(--sarcelle);padding:.45rem .6rem;cursor:pointer}
+.ed-global-item button:disabled{border-color:var(--ligne);color:var(--encre-douce);cursor:default;background:var(--papier)}
+.ed-global-emoji{margin-right:.35rem}
 .ed-sujet-champs{display:grid;grid-template-columns:2fr 1fr;gap:.55rem;margin:.5rem 0 0 1.5rem}
 .ed-sujet-champs input{width:100%;font:inherit;font-size:.84rem;border:1px solid var(--ligne);border-radius:7px;padding:.45rem .55rem;box-sizing:border-box}
 .ed-case{display:flex;gap:.45rem;align-items:center;font-size:.84rem;color:var(--encre-douce)}
@@ -53,7 +66,7 @@
 .contrib-sommaire{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.2rem 0 0}
 .contrib-sommaire a{display:inline-block;padding:.55rem .8rem;border:1px solid var(--ligne);border-radius:8px;background:var(--blanc);color:var(--marine);font-size:.84rem;font-weight:750;text-decoration:none}
 .contrib-editeur{margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--ligne)}
-@media(max-width:650px){.ed-sujet-champs{grid-template-columns:1fr;margin-left:0}.ed-document-item{align-items:flex-start;flex-direction:column}}
+@media(max-width:650px){.ed-sujet-champs{grid-template-columns:1fr;margin-left:0}.ed-document-item,.ed-global-item{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -76,7 +89,7 @@
 <div class="article-list">
 <section class="card"><h3>Le cycle de publication</h3><ol class="steps">
 <li><strong>Déposer le fichier</strong><span class="muted">Dans <code>docs/pdf/&lt;collectivité&gt;/</code> pour un compte rendu officiel, ou <code>docs/presse/&lt;collectivité&gt;/</code> pour une autre source. Commencez le nom par <code>AAAA-MM-JJ</code>.</span></li>
-<li><strong>Décrire le document</strong><span class="muted">Choisissez l'une des deux catégories, puis sa nature. Créez si nécessaire le sujet dans le même formulaire.</span></li>
+<li><strong>Décrire le document</strong><span class="muted">Choisissez l'une des deux catégories, puis sa nature. Recherchez d'abord dans tous les sujets du site, puis réutilisez ou créez le sujet dans le même formulaire.</span></li>
 <li><strong>Enregistrer sur l'ordinateur</strong><span class="muted">Enregistrez le document dans le formulaire et consultez le récapitulatif de tous les sujets et occurrences. Choisissez ensuite directement le fichier <code>data/&lt;collectivité&gt;.json</code> à remplacer, ou utilisez le téléchargement classique.</span></li>
 <li><strong>Régénérer</strong><span class="muted">Lancez <code>py outils\generer.py</code> depuis la racine du dépôt. Les pages sont reconstruites et les fichiers locaux conservés.</span></li>
 </ol></section>
@@ -93,6 +106,19 @@
 <section id="editeur" class="contrib-editeur" aria-labelledby="editeur-titre">
 <div class="section-heading"><div><p class="eyebrow">Outil de saisie local</p><h2 id="editeur-titre">Formulaire unique</h2><p>Sélectionnez une collectivité, décrivez le document et enregistrez-le dans son JSON.</p></div></div>
 
+<datalist id="ed-liste-emojis">
+<option value="" label="Aucune émoticône"></option>
+<option value="📌"></option><option value="☀️"></option><option value="⚡"></option><option value="💧"></option>
+<option value="🌱"></option><option value="🌳"></option><option value="♻️"></option><option value="🔥"></option>
+<option value="💡"></option><option value="💻"></option><option value="📡"></option><option value="🏗️"></option>
+<option value="⛏️"></option><option value="🗺️"></option><option value="🏠"></option><option value="🏘️"></option>
+<option value="🚗"></option><option value="🚲"></option><option value="🛣️"></option><option value="🔌"></option>
+<option value="🍽️"></option><option value="📚"></option><option value="🎓"></option><option value="🏥"></option>
+<option value="👥"></option><option value="👩‍💼"></option><option value="❤️"></option><option value="📢"></option>
+<option value="🦠"></option><option value="💶"></option><option value="⚽"></option><option value="🎭"></option>
+<option value="⚖️"></option><option value="📝"></option><option value="❓"></option>
+</datalist>
+
 <div class="ed-bloc">
 <h3>1 · Collectivité</h3>
 <div class="ed-grille"><div><label for="c-nom">Collectivité *</label><select id="c-nom" onchange="edChoixCollectivite()"><option value="">Choisir une collectivité…</option></select></div>
@@ -104,15 +130,27 @@
 <p id="ed-fichier-charge" class="ed-aide"></p>
 </div>
 
+<div class="ed-bloc" id="sujets-global">
+<h3>2 · Tous les sujets déjà présents sur le site</h3>
+<p class="ed-aide">Toutes collectivités confondues. Recherchez un sujet existant ou proche pour harmoniser le rangement, puis ajoutez-le à la collectivité et cochez-le pour le document en cours. Seule la définition du sujet est copiée : les occurrences des autres collectivités ne le sont pas. Les compteurs concernent les documents enregistrés et intègrent le document en cours après son enregistrement.</p>
+<div class="ed-grille">
+<div><label for="g-recherche">Rechercher un sujet</label><input id="g-recherche" oninput="edRendreGlobalSujets()" placeholder="Titre, identifiant ou collectivité…"></div>
+<div><label for="g-collectivite">Filtrer par collectivité</label><select id="g-collectivite" onchange="edRendreGlobalSujets()"><option value="">Toutes les collectivités</option></select></div>
+<div><label for="g-occurrences">Occurrences</label><select id="g-occurrences" onchange="edRendreGlobalSujets()"><option value="">Avec ou sans occurrence</option><option value="avec">Avec occurrences</option><option value="sans">Sans occurrence</option></select></div>
+</div>
+<p id="g-resume" class="ed-aide"></p>
+<div id="g-liste" class="ed-global-liste"></div>
+</div>
+
 <div class="ed-bloc">
-<h3>2 · Documents enregistrés</h3>
+<h3>3 · Documents enregistrés</h3>
 <p class="ed-aide">Sélectionnez un document pour le modifier, ou partez d'une fiche vide.</p>
 <div class="ed-grille"><div><label for="d-liste">Document existant</label><select id="d-liste" onchange="edChargerDocument()"><option value="">Aucun document sélectionné</option></select></div></div>
 <div class="ed-boutons"><button type="button" class="btn sec" onclick="edNouveauDocument()">+ Nouveau document</button><button type="button" class="btn sec" onclick="edSupprimerDocument()">Supprimer le document affiché</button></div>
 </div>
 
 <div id="panneau-document" class="ed-bloc">
-<h3>3 · Document en cours <span id="d-mode" class="petit"></span></h3>
+<h3>4 · Document en cours <span id="d-mode" class="petit"></span></h3>
 <label>Catégorie *</label>
 <div class="ed-categories">
 <label class="ed-categorie"><span><input type="radio" name="d-categorie" value="comptes_rendus_officiels" onchange="edCategorieChange()"> <strong>Comptes rendus officiels</strong><small>Séances, délibérations, procès-verbaux</small></span></label>
@@ -143,9 +181,18 @@
 <div class="ed-grille">
 <div><label for="n-titre">Titre du sujet *</label><input id="n-titre" oninput="edMajIdentifiantSujet()"></div>
 <div><label for="n-id">Identifiant stable</label><input id="n-id" oninput="identifiantSujetManuel=true"></div>
-<div><label for="n-emoji">Émoticône, facultative</label><input id="n-emoji" maxlength="32" placeholder="Aucune par défaut"></div>
+<div><label for="n-emoji">Émoticône, facultative</label><input id="n-emoji" list="ed-liste-emojis" maxlength="32" placeholder="Choisir ou laisser vide"></div>
 <div><label for="n-desc">Description</label><input id="n-desc"></div>
 </div>
+<div class="ed-palette"><span>Choix rapide :</span>
+<button type="button" onclick="edChoisirEmojiNouveau('')">Aucun</button>
+<button type="button" onclick="edChoisirEmojiNouveau('📌')">📌</button><button type="button" onclick="edChoisirEmojiNouveau('💧')">💧</button>
+<button type="button" onclick="edChoisirEmojiNouveau('🌱')">🌱</button><button type="button" onclick="edChoisirEmojiNouveau('♻️')">♻️</button>
+<button type="button" onclick="edChoisirEmojiNouveau('🏗️')">🏗️</button><button type="button" onclick="edChoisirEmojiNouveau('💡')">💡</button>
+<button type="button" onclick="edChoisirEmojiNouveau('🗺️')">🗺️</button><button type="button" onclick="edChoisirEmojiNouveau('🏠')">🏠</button>
+<button type="button" onclick="edChoisirEmojiNouveau('🚗')">🚗</button><button type="button" onclick="edChoisirEmojiNouveau('👥')">👥</button>
+</div>
+<p class="ed-aide">Vous pouvez aussi saisir ou coller une autre émoticône. Pour un sujet existant, utilisez la liste du champ ou le bouton × pour l'effacer.</p>
 <div class="ed-boutons"><button type="button" class="ed-ajout" onclick="edAjoutSujet()">+ Ajouter ce sujet et le cocher pour le document</button></div>
 <p id="n-etat" class="ed-aide"></p>
 </div>
@@ -192,6 +239,7 @@ var formulaireModifie=false;
 var documentModifie=false;
 var notification="";
 var identifiantSujetManuel=false;
+var sujetsGlobalCourant=[];
 
 function slug(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase();}
 function echapper(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
@@ -202,7 +250,7 @@ function metaCollectivite(nom){for(var i=0;i<COLLECTIVITES.length;i++){if(COLLEC
 function nomFichierCol(nom){var m=metaCollectivite(nom);return m?m.fichier:(slug(nom)||"collectivite")+".json";}
 function estOfficiel(doc){return doc.categorie===OFFICIEL;}
 function nouveauDocument(){return {id:"",categorie:OFFICIEL,nature:"pdf",date:"",date_evenement:"",titre:"",source:"",url:"",fichiers:[],themes:[],note:"",afficher_dans_seances:true,occurrences:[],_original:null};}
-function occurrencePour(sujetId){var liste=documentCourant.occurrences||[];for(var i=0;i<liste.length;i++){if(liste[i].sujet===sujetId)return liste[i];}return null;}
+function occurrencePour(sujetId){var liste=(documentCourant&&documentCourant.occurrences)||[];for(var i=0;i<liste.length;i++){if(liste[i].sujet===sujetId)return liste[i];}return null;}
 function nettoyerObjet(o){var copieObjet={};Object.keys(o||{}).forEach(function(k){if(k.charAt(0)!=="_")copieObjet[k]=copie(o[k]);});return copieObjet;}
 function edAttacherOriginaux(doc){
   var courant=copie(doc);
@@ -270,7 +318,7 @@ function edRendreDocument(){
   document.getElementById("d-themes").value=(documentCourant.themes||[]).join(", ");
   document.getElementById("d-afficher").checked=documentCourant.afficher_dans_seances!==false;
   document.getElementById("d-mode").textContent=indexDocument>=0?"· modification":"· nouveau";
-  documentModifie=false;edRendreSujets();edRendreInventaire();edRendreListeDocuments();edMaj();
+  documentModifie=false;edRendreSujets();edRendreInventaire();edRendreGlobalSujets();edRendreListeDocuments();edMaj();
 }
 function edRendreListeDocuments(){
   var select=document.getElementById("d-liste"),html='<option value="">Aucun document sélectionné</option>';
@@ -288,7 +336,7 @@ function edRendreSujets(){
   etat.sujets.forEach(function(sujet,i){
     var occ=occurrencePour(sujet.id),checked=!!occ,emoji=sujet.emoji?echapper(sujet.emoji)+" ":"";
     html+='<div class="ed-sujet-occurrence"><div class="ed-sujet-tete"><label class="ed-sujet-case"><input type="checkbox" onchange="edBasculerOccurrence('+i+',this.checked)" '+(checked?"checked":"")+'> '+emoji+"<span>"+echapper(sujet.titre)+" <small>("+echapper(sujet.id)+")</small></span></label>";
-    html+='<label class="ed-emoji-champ">Émoticône <input value="'+echapper(sujet.emoji||"")+'" maxlength="32" placeholder="Aucune" aria-label="Émoticône du sujet '+echapper(sujet.titre)+'" onchange="edModifierEmojiSujet('+i+',this.value)"></label></div>';
+    html+='<span class="ed-emoji-champ"><span>Émoticône</span><input list="ed-liste-emojis" value="'+echapper(sujet.emoji||"")+'" maxlength="32" placeholder="Aucune" aria-label="Émoticône du sujet '+echapper(sujet.titre)+'" onchange="edModifierEmojiSujet('+i+',this.value)"><button type="button" class="ed-emoji-effacer" onclick="edModifierEmojiSujet('+i+',\'\')" title="Retirer l’émoticône" aria-label="Retirer l’émoticône de '+echapper(sujet.titre)+'">×</button></span></div>';
     html+='<div class="ed-sujet-champs'+(checked?"":" ed-cache")+'" id="ed-occ-champs-'+i+'">';
     html+='<div><label>Texte de l’occurrence</label><input value="'+echapper(occ?occ.texte||"":"") +'" oninput="edModifierOccurrence('+i+',\'texte\',this.value)" placeholder="Ce qui est dit ou montré pour ce sujet"></div>';
     html+='<div><label>URL propre à cette occurrence</label><input value="'+echapper(occ?occ.url||"":"") +'" oninput="edModifierOccurrence('+i+',\'url\',this.value)" placeholder="Facultatif"></div>';
@@ -324,11 +372,76 @@ function edRendreInventaire(){
   conteneur.innerHTML=html;
   resume.textContent=etat.sujets.length+' sujet'+(etat.sujets.length>1?"s":"")+' · '+total+' occurrence'+(total>1?"s":"");
 }
+function normaliserRecherche(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+function edRendreGlobalSujets(){
+  var conteneur=document.getElementById("g-liste");if(!conteneur)return;
+  var recherche=normaliserRecherche(val("g-recherche")),filtre=val("g-collectivite"),filtreOccurrences=val("g-occurrences"),tous=[],totalOccurrences=0,collectivites={};
+  COLLECTIVITES.forEach(function(c){
+    var d=c.nom===etat.nom?etat:DONNEES[c.nom];if(!d)return;
+    (d.sujets||[]).forEach(function(sujet){
+      var nb=0,docs=[];
+      (d.documents||[]).forEach(function(doc){
+        (doc.occurrences||[]).forEach(function(occ){
+          if(occ.sujet===sujet.id){nb++;if(docs.indexOf(doc)<0)docs.push(doc);}
+        });
+      });
+      tous.push({collectivite:c.nom,sujet:sujet,occurrences:nb,documents:docs.length});
+      totalOccurrences+=nb;collectivites[c.nom]=true;
+    });
+  });
+  var totalSujets=tous.length,totalCollectivites=Object.keys(collectivites).length;
+  var filtres=tous.filter(function(item){
+    if(filtre&&item.collectivite!==filtre)return false;
+    if(filtreOccurrences==="avec"&&item.occurrences===0)return false;
+    if(filtreOccurrences==="sans"&&item.occurrences!==0)return false;
+    var texte=normaliserRecherche((item.sujet.titre||"")+" "+(item.sujet.id||"")+" "+item.collectivite);
+    return !recherche||texte.indexOf(recherche)>=0;
+  });
+  filtres.sort(function(a,b){
+    var ta=normaliserRecherche(a.sujet.titre),tb=normaliserRecherche(b.sujet.titre);
+    if(ta<tb)return -1;if(ta>tb)return 1;
+    return a.collectivite.localeCompare(b.collectivite);
+  });
+  sujetsGlobalCourant=filtres;
+  var html="";
+  filtres.forEach(function(item,i){
+    var s=item.sujet,indexExistant=-1;
+    for(var j=0;j<etat.sujets.length;j++){if(etat.sujets[j].id===s.id){indexExistant=j;break;}}
+    var dejaCoche=indexExistant>=0&&!!occurrencePour(s.id);
+    var emoji=s.emoji?'<span class="ed-global-emoji">'+echapper(s.emoji)+'</span>':"";
+    html+='<div class="ed-global-item"><div>'+emoji+'<strong>'+echapper(s.titre)+'</strong>';
+    html+='<small>'+echapper(s.id)+' · '+echapper(item.collectivite)+'</small>';
+    html+='<small>'+item.occurrences+' occurrence'+(item.occurrences>1?"s":"")+' · '+item.documents+' document'+(item.documents>1?"s":"")+'</small>';
+    if(s.desc)html+='<small>'+echapper(s.desc)+'</small>';
+    html+='</div>';
+    if(etat.nom){
+      var label=dejaCoche?"Déjà coché":indexExistant>=0?"Cocher pour ce document":"Ajouter et cocher";
+      html+='<button type="button" onclick="edUtiliserSujetGlobal('+i+')" '+(dejaCoche?"disabled":"")+'>'+label+'</button>';
+    }
+    html+='</div>';
+  });
+  if(!filtres.length)html='<p class="ed-aide">Aucun sujet ne correspond à cette recherche.</p>';
+  conteneur.innerHTML=html;
+  document.getElementById("g-resume").textContent=filtres.length+' résultat'+(filtres.length>1?"s":"")+' · '+totalSujets+' sujets au total · '+totalOccurrences+' occurrences · '+totalCollectivites+' collectivités';
+}
+function edUtiliserSujetGlobal(i){
+  var item=sujetsGlobalCourant[i];if(!item)return;
+  if(!etat.nom){alert("Choisissez d’abord une collectivité.");return;}
+  var sujet=copie(item.sujet),indexExistant=-1;
+  for(var j=0;j<etat.sujets.length;j++){if(etat.sujets[j].id===sujet.id){indexExistant=j;break;}}
+  var nouveau=indexExistant<0;
+  if(nouveau){etat.sujets.push(sujet);indexExistant=etat.sujets.length-1;}
+  if(!occurrencePour(sujet.id))documentCourant.occurrences.push({sujet:sujet.id,texte:"",_original:null});
+  formulaireModifie=true;documentModifie=true;
+  notification=nouveau?"Sujet « "+sujet.titre+" » ajouté depuis « "+item.collectivite+" » et coché pour le document.":"Sujet « "+sujet.titre+" » coché pour le document.";
+  edRendreSujets();edRendreInventaire();edRendreGlobalSujets();edMaj();
+}
+function edChoisirEmojiNouveau(v){document.getElementById("n-emoji").value=v;}
 function edModifierEmojiSujet(i,v){
   var sujet=etat.sujets[i];if(!sujet)return;
   var emoji=String(v||"").trim();if(emoji)sujet.emoji=emoji;else delete sujet.emoji;
   formulaireModifie=true;notification="Émoticône du sujet « "+sujet.titre+" » modifiée dans le JSON.";
-  edRendreSujets();edRendreInventaire();edMaj();
+  edRendreSujets();edRendreInventaire();edRendreGlobalSujets();edMaj();
 }
 function edRendreTout(){edRendreIdentite();edRendreDocument();}
 
@@ -343,7 +456,7 @@ function edBasculerOccurrence(i,checked){
   var id=etat.sujets[i].id,occ=occurrencePour(id);
   if(checked&&!occ){occ={sujet:id,texte:"",_original:null};documentCourant.occurrences.push(occ);}
   if(!checked&&occ)documentCourant.occurrences.splice(documentCourant.occurrences.indexOf(occ),1);
-  edRendreSujets();edToucheDocument();
+  edRendreSujets();edRendreGlobalSujets();edToucheDocument();
 }
 function edModifierOccurrence(i,k,v){
   var occ=occurrencePour(etat.sujets[i].id);if(!occ)return;
@@ -361,7 +474,7 @@ function edAjoutSujet(){
   ["n-titre","n-id","n-desc","n-emoji"].forEach(function(x){document.getElementById(x).value="";});
   identifiantSujetManuel=false;
   etatSujet.className="ed-aide ed-ok";etatSujet.textContent="Sujet « "+titre+" » ajouté et coché.";
-  formulaireModifie=true;documentModifie=true;notification="";edRendreSujets();edRendreInventaire();edMaj();
+  formulaireModifie=true;documentModifie=true;notification="";edRendreSujets();edRendreInventaire();edRendreGlobalSujets();edMaj();
 }
 
 function edLireDocument(){
@@ -482,9 +595,13 @@ function edImporter(){
 }
 function edImporterFichier(input){var f=input.files&&input.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(){document.getElementById("ed-import").value=reader.result;edImporter();input.value="";};reader.onerror=function(){alert("Impossible de lire ce fichier.");};reader.readAsText(f,"UTF-8");}
 function edInitialiser(){
-  var options='<option value="">Choisir une collectivité…</option>';
-  COLLECTIVITES.forEach(function(c){options+='<option value="'+echapper(c.nom)+'">'+echapper(c.nom)+'</option>';});
+  var options='<option value="">Choisir une collectivité…</option>',optionsGlobal='<option value="">Toutes les collectivités</option>';
+  COLLECTIVITES.forEach(function(c){
+    var option='<option value="'+echapper(c.nom)+'">'+echapper(c.nom)+'</option>';
+    options+=option;optionsGlobal+=option;
+  });
   document.getElementById("c-nom").innerHTML=options;
+  document.getElementById("g-collectivite").innerHTML=optionsGlobal;
   var panneau=document.getElementById("panneau-document");
   panneau.addEventListener("input",function(e){if(e.target.closest("#nouveau-sujet")||e.target.closest(".ed-emoji-champ"))return;edToucheDocument();});
   edNouveauDocument();edRendreTout();

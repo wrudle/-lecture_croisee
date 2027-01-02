@@ -74,8 +74,9 @@ La `nature` précise le document : `pdf`, `page_web`, `article_presse`, `intervi
 
 ### Sujets, documents et occurrences
 
-- L'émoticône d'un sujet est facultative. Elle peut être modifiée ou effacée dans le formulaire,
-  y compris pour un sujet déjà existant. Sans émoticône, seul le titre est affiché.
+- L'émoticône d'un sujet est facultative. Elle peut être choisie dans une liste, sélectionnée avec
+  les boutons rapides, saisie librement ou effacée avec le bouton ×, y compris pour un sujet existant.
+  Sans émoticône, seul le titre est affiché.
 - `date` est la date du document ou de la séance.
 - `date_evenement` est facultative lorsqu'elle diffère, par exemple une signature avant la publication
   de l'article. La frise utilise la date de l'événement et affiche aussi la date du document.
@@ -91,8 +92,11 @@ La `nature` précise le document : `pdf`, `page_web`, `article_presse`, `intervi
    Commencez son nom par `AAAA-MM-JJ`. Pour plusieurs fichiers à la même date, utilisez des suffixes
    comme `AAAA-MM-JJ a.pdf` et `AAAA-MM-JJ b.pdf`.
 2. Ouvrez `docs/contribuer.html#editeur` et choisissez la collectivité.
-3. Choisissez la catégorie et la nature, remplissez les dates et les sources. Créez un nouveau sujet
-   directement dans le formulaire si nécessaire, puis cochez les sujets concernés.
+3. Choisissez la catégorie et la nature, remplissez les dates et les sources. Recherchez dans **tous
+   les sujets du site**, toutes collectivités confondues, puis réutilisez un sujet existant ou créez-en
+   un nouveau. Le bouton **Ajouter et cocher** copie seulement la définition du sujet, pas les
+   occurrences des autres collectivités. Le filtre **Sans occurrence** aide à repérer les sujets à
+   nettoyer, sans les supprimer automatiquement.
 4. Cliquez sur **Enregistrer le document dans le JSON**. Le récapitulatif de tous les sujets et de
    toutes leurs occurrences déjà enregistrées est alors actualisé.
 5. Cliquez sur **Enregistrer sur l'ordinateur…** et choisissez le fichier `data/<collectivité>.json`
@@ -114,7 +118,9 @@ copie intégrale d'un article, d'une image ou d'une interview.
 
 Le générateur reconstruit les pages HTML, copie les JSON dans `docs/data/` et préserve toujours
 `docs/pdf/` et `docs/presse/`. Il valide les catégories, les dates, les identifiants et les liens entre
-documents et sujets.
+documents et sujets. Les pages des communes et intercommunalités affichent aussi une section **Presse
+et autres sources** lorsqu'elles contiennent des documents non officiels : date, titre, média, liens,
+texte des occurrences et rattachements cliquables aux sujets.
 
 Pour GitHub Pages : **Settings → Pages → Source : branche `main`, dossier `/docs`**. Committez et
 poussez avec GitHub Desktop ou Git. Une modification locale n'est pas publiée tant qu'elle n'est pas
