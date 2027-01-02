@@ -114,7 +114,9 @@ copie intégrale d'un article, d'une image ou d'une interview.
 
 Le générateur reconstruit les pages HTML, copie les JSON dans `docs/data/` et préserve toujours
 `docs/pdf/` et `docs/presse/`. Il valide les catégories, les dates, les identifiants et les liens entre
-documents et sujets.
+documents et sujets. Les pages des communes et intercommunalités affichent aussi une section **Presse
+et autres sources** lorsqu'elles contiennent des documents non officiels : date, titre, média, liens,
+texte des occurrences et rattachements cliquables aux sujets.
 
 Pour GitHub Pages : **Settings → Pages → Source : branche `main`, dossier `/docs`**. Committez et
 poussez avec GitHub Desktop ou Git. Une modification locale n'est pas publiée tant qu'elle n'est pas

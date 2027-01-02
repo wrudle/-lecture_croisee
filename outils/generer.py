@@ -345,6 +345,64 @@ def blocs_seances(nom, d, pdf_cle=None):
     return "".join(blocs)
 
 
+def bloc_autres_sources(nom, d, pdf_cle=None):
+    """Présente les sources non officielles directement sur la page de l'entité."""
+    cle = pdf_cle or slug(nom)
+    documents = sorted(
+        (doc for doc in d.get("documents", []) if not est_officiel(doc)),
+        key=lambda doc: (date_occurrence(doc), doc.get("date", "")),
+        reverse=True,
+    )
+    if not documents:
+        return ""
+    sujets_par_id = {su["id"]: su for su in d.get("sujets", [])}
+    lignes = []
+    for doc in documents:
+        nature = NATURES.get(doc.get("nature"), NATURES["autre"])
+        source = doc.get("source") or ""
+        meta = " · ".join(part for part in (nature, source) if part)
+        date_affichee = date_occurrence(doc)
+        if doc.get("date_evenement") and doc["date_evenement"] != doc.get("date"):
+            meta += f' · document du {fmt(doc["date"])}'
+        titre = doc.get("titre") or "Document sans titre"
+        note = f'<p class="petit">{doc["note"]}</p>' if doc.get("note") else ""
+        textes = []
+        etiquettes = []
+        urls = [doc["url"]] if doc.get("url") else []
+        vus = set()
+        for occ in doc.get("occurrences", []):
+            texte = str(occ.get("texte") or "").strip()
+            if texte and texte not in textes:
+                textes.append(texte)
+            url = occ.get("url") or ""
+            if url and url not in urls:
+                urls.append(url)
+            sujet_id = occ.get("sujet")
+            su = sujets_par_id.get(sujet_id)
+            if not su or sujet_id in vus:
+                continue
+            vus.add(sujet_id)
+            emoji = su.get("emoji", "")
+            label = f"{emoji} {su['titre']}" if emoji else su["titre"]
+            etiquettes.append(f'<a class="etiquette" href="sujet-{sujet_id}.html">{label}</a>')
+        liens = liens_fichiers(doc, cle, "../../", urls[0] if urls else "")
+        for url in urls[1:]:
+            liens += f' <a class="pdf" href="{url}" target="_blank" rel="noopener">lire en ligne ↗</a>'
+        textes_html = "".join(f'<p class="petit">{texte}</p>' for texte in textes)
+        themes_html = f'<div class="themes">{"".join(etiquettes)}</div>' if etiquettes else ""
+        lignes.append(
+            f'<li><span class="date">{fmt(date_affichee)}</span>'
+            f'<div class="pdf-zone">{liens}</div>'
+            f'<p class="fort titre-seance">{titre}</p>'
+            f'<p class="petit source-meta">{meta}</p>'
+            f'{textes_html}{note}{themes_html}</li>'
+        )
+    return f"""<section class="card autres-sources-card" id="autres-sources">
+<p class="eyebrow">Presse et autres sources</p><h2>Les autres sources d'information</h2>
+<p class="petit">Articles, interviews, images, vidéos et documents complémentaires, avec leurs rattachements aux sujets.</p>
+<ul class="seances liste-autres-sources">{"".join(lignes)}</ul></section>"""
+
+
 def cartes_sujets(nom, d):
     sujets = []
     for su in d.get("sujets", []):
@@ -398,7 +456,7 @@ def page_commune(nom, d):
 <p class="petit">Les dates et les rattachements sont modifiables dans <code>data/{s}.json</code> via le formulaire unique.</p>{blocs_seances(nom, d)}</section>
 <section class="card" id="sujets"><p class="eyebrow">Lecture transversale</p><h2>Les sujets, à travers le temps</h2>
 {cartes_sujets(nom, d)}{themes_html}</section>
-</div></div></main>""" + pied("../../")
+</div>{bloc_autres_sources(nom, d)}</div></main>""" + pied("../../")
 
 
 def page_sujet(nom, d, su, pdf_cle=None):
@@ -485,6 +543,7 @@ def page_interco(t):
 <p class="petit">Données unifiées : <code>data/{t['id']}.json</code>.</p>{blocs_seances(nom, d, t['id'])}</section>
 <section class="card" id="sujets"><p class="eyebrow">Sujets de territoire</p><h2>Les fils du conseil communautaire</h2>{cartes_sujets(nom, d)}</section>
 </div>
+{bloc_autres_sources(nom, d, t['id'])}
 <section class="card membres-card" id="membres"><div class="section-heading"><div><p class="eyebrow">Second niveau de lecture</p><h2>Les communes membres</h2><p>Les pages communales restent accessibles séparément.</p></div></div>
 <details class="membres"><summary>Afficher les {t['nb_communes']} communes membres</summary><ul class="liste-communes">{membres}</ul></details></section>
 </div></main>""" + pied("../../")

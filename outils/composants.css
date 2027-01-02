@@ -18,6 +18,11 @@
 .membres summary{cursor:pointer;color:var(--marine);font-weight:750}
 .membres[open] summary{margin-bottom:1rem;color:var(--sarcelle)}
 .membres-card{margin-top:1.25rem}
+.autres-sources-card{margin-top:1.25rem}
+.liste-autres-sources li{border-left:4px solid var(--or)}
+.liste-autres-sources .source-meta{margin:.2rem 0 0}
+.liste-autres-sources .themes a{text-decoration:none}
+.liste-autres-sources .themes a:hover{background:#d8ebe7;color:var(--marine)}
 .liste-communes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.55rem;margin:0;padding:0;list-style:none}
 .liste-communes li{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .7rem;border:1px solid var(--ligne);border-radius:8px;background:var(--blanc);font-size:.86rem}
 .liste-communes li.ok{border-left:4px solid var(--sarcelle)}
