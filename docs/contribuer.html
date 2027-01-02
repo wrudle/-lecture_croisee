@@ -26,6 +26,16 @@
 .ed-boutons .btn{font:inherit;font-weight:750;border:1px solid var(--marine);border-radius:8px;padding:.6rem 1rem;cursor:pointer;background:var(--marine);color:var(--blanc)}
 .ed-boutons .btn.sec{background:var(--blanc);color:var(--marine);border-color:var(--ligne)}
 .ed-aide{font-size:.8rem;color:var(--encre-douce);margin:.3rem 0 0}
+.ed-exemple{color:#77776f!important;background:#f0f0ec!important;cursor:pointer}
+.ed-grille select:disabled,.ed-bloc select:disabled{color:var(--encre-douce);background:var(--papier);cursor:not-allowed}
+.ed-chargement{display:inline-block;margin-top:.55rem;padding:.45rem .65rem;border-radius:8px;background:var(--or-pale);color:var(--encre)}
+.ed-emoji-ligne{display:flex;gap:.35rem;align-items:center}
+.ed-emoji-ligne input{flex:1;min-width:0}
+.ed-emoji-btn{font:inherit;font-size:1.05rem;border:1px solid var(--ligne);border-radius:8px;background:var(--blanc);cursor:pointer;padding:.45rem .6rem}
+.ed-emoji-panel{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem;padding:.45rem;border:1px solid var(--ligne);border-radius:8px;background:var(--papier)}
+.ed-emoji-panel button{font:inherit;font-size:1.15rem;border:1px solid transparent;border-radius:6px;background:var(--blanc);cursor:pointer;padding:.25rem .4rem}
+.ed-emoji-panel button:hover,.ed-emoji-panel button:focus{border-color:var(--sarcelle);background:var(--sarcelle-pale)}
+.ed-fichier-import{display:block;margin:.55rem 0;font:inherit;font-size:.85rem}
 .ed-cache{display:none}
 .contrib-sommaire{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.2rem 0 0}
 .contrib-sommaire a{display:inline-block;padding:.55rem .8rem;border:1px solid var(--ligne);border-radius:8px;background:var(--blanc);color:var(--marine);font-size:.84rem;font-weight:750;text-decoration:none}
@@ -88,23 +98,26 @@
 
 <!-- ================= ONGLET COLLECTIVITÉ ================= -->
 <div id="panneau-col">
-<p class="ed-aide">Crée ou modifie un fichier <code>data/&lt;collectivité&gt;.json</code> (commune ou intercommunalité).
-Pour une intercommunalité, conservez son nom exact dans « Nom » pour obtenir <code>ccbd.json</code> ou <code>lysed.json</code>, et cochez « Conseil communautaire » sur les événements concernés.</p>
+<p class="ed-aide">Crée ou modifie un fichier <code>data/&lt;collectivité&gt;.json</code>. La liste est limitée aux 53 communes et 2 intercommunalités du périmètre.
+<strong>L’exemple initial est grisé : un clic dans un champ l’efface totalement pour partir d’une fiche vide.</strong> Les données importées ou saisies ne sont jamais effacées automatiquement.</p>
 
 <div class="ed-bloc">
 <h4>1 · Identité</h4>
 <div class="ed-grille">
-<div><label>Nom *</label><input id="c-nom" oninput="edMaj()" placeholder="Optevoz / CC Les Balcons du Dauphiné"></div>
-<div><label>Type</label><select id="c-type" onchange="edMaj()"><option value="commune">Commune</option><option value="intercommunalité">Intercommunalité</option></select></div>
-<div><label>EPCI</label><select id="c-epci" onchange="edMaj()">
+<div><label>Collectivité *</label><select id="c-nom" onchange="edChoixCollectivite()"><option value="">Choisir une collectivité…</option></select></div>
+<div><label>Type (automatique)</label><select id="c-type" disabled><option value="commune">Commune</option><option value="intercommunalité">Intercommunalité</option></select></div>
+<div><label>EPCI (automatique)</label><select id="c-epci" disabled>
 <option value="">Aucun</option>
 <option value="ccbd">CC Les Balcons du Dauphiné</option>
 <option value="lysed">CC Lyon Saint-Exupéry en Dauphiné (LYSED)</option>
 </select></div>
-<div><label>Mode de publication</label><input id="c-mode" oninput="edMaj()" placeholder="Comptes rendus intégraux (1 PDF = 1 séance)"></div>
+<div><label>Précision sur la publication</label><input id="c-mode" oninput="edMaj()" placeholder="Comptes rendus intégraux (1 PDF = 1 séance)"></div>
 <div><label>Source</label><input id="c-source" oninput="edMaj()" placeholder="Site de la commune"></div>
 </div>
-<div style="margin-top:10px"><label>Note</label><input id="c-note" oninput="edMaj()" placeholder="Précisions, limites des données…"></div>
+<div style="margin-top:10px"><label>Note éditoriale publique (facultatif)</label><input id="c-note" oninput="edMaj()" placeholder="Sources, limites des données, points à vérifier…"></div>
+<p class="ed-aide">La précision sur la publication est affichée sous le titre de la collectivité, sans influencer le rangement. La note éditoriale est visible dans un encadré public ; ce n’est pas une note de qualité.</p>
+<button type="button" id="c-charger" class="ed-ajout ed-cache" onclick="edChargerExistant()">Charger les données existantes</button>
+<span id="c-existant" class="ed-chargement ed-cache"></span>
 </div>
 
 <div class="ed-bloc">
@@ -115,47 +128,51 @@ Pour une intercommunalité, conservez son nom exact dans « Nom » pour obtenir 
 
 <div class="ed-bloc">
 <h4>3 · Sujets <span class="petit">(le fil « à travers le temps » : événements datés + articles de presse liés)</span></h4>
+<p class="ed-aide">Dans chaque bloc, choisissez un sujet existant pour la collectivité ou laissez « Nouveau sujet ». Pour une création, l’identifiant est généré depuis le titre, puis reste modifiable.</p>
 <div id="c-sujets"></div>
-<button class="ed-ajout" onclick="edAjoutSujet()">+ Ajouter un sujet</button>
+<button class="ed-ajout" onclick="edAjoutSujet()">+ Nouveau sujet</button>
 </div>
 </div>
 
 <!-- ================= ONGLET PRESSE ================= -->
 <div id="panneau-pre" class="ed-cache">
-<p class="ed-aide">Fabrique une ligne à coller dans le tableau <code>articles</code> de <code>data/presse.json</code> :
-l'article se rangera tout seul dans la frise du sujet.</p>
+<p class="ed-aide">Fabrique une ligne à coller dans le tableau <code>articles</code> de <code>data/presse.json</code>.
+La collectivité et le sujet sont choisis dans des listes : le sujet proposé dépend de la collectivité. L’article se rangera dans la frise à sa date.</p>
 <div class="ed-bloc">
 <div class="ed-grille">
-<div><label>Collectivité *</label><input id="p-commune" list="dl-communes" oninput="edMaj()" placeholder="Optevoz"></div>
-<div><label>Identifiant du sujet *</label><input id="p-sujet" oninput="edMaj()" placeholder="salle"></div>
+<div><label>Collectivité *</label><select id="p-commune" onchange="edChoixPresseCollectivite()"><option value="">Choisir une collectivité…</option></select></div>
+<div><label>Sujet *</label><select id="p-sujet" onchange="edMaj()"><option value="">Choisir d’abord une collectivité…</option></select></div>
 <div><label>Date de l'article *</label><input id="p-date" type="date" onchange="edMaj()"></div>
 <div><label>Source *</label><input id="p-source" oninput="edMaj()" placeholder="Dauphiné Libéré"></div>
 </div>
 <div style="margin-top:10px"><label>Titre *</label><input id="p-titre" oninput="edMaj()" placeholder="Titre de l'article"></div>
 <div class="ed-grille" style="margin-top:10px">
-<div><label>URL</label><input id="p-url" oninput="edMaj()" placeholder="https://…"></div>
-<div><label>Note</label><input id="p-note" oninput="edMaj()" placeholder="Précision éventuelle"></div>
+<div><label>URL de l’article en ligne</label><input id="p-url" oninput="edMaj()" placeholder="https://…"></div>
+<div><label>Note publique sous l’article</label><input id="p-note" oninput="edMaj()" placeholder="Précision éventuelle"></div>
+</div>
+<p class="ed-aide">Si un sujet n’apparaît pas, créez-le d’abord dans « Fichier collectivité », remplacez le JSON puis régénérez le site. Sa fiche apparaîtra ensuite dans cette liste.</p>
 </div>
 </div>
-<datalist id="dl-communes"><option value="Annoisin-Chatelans"><option value="Arandon-Passins"><option value="Les Avenières Veyrins-Thuellin"><option value="La Balme-les-Grottes"><option value="Le Bouchage"><option value="Bouvesse-Quirieu"><option value="Brangues"><option value="Chamagnieu"><option value="Charette"><option value="Chozeau"><option value="Corbelin"><option value="Courtenay"><option value="Crémieu"><option value="Creys-Mépieu"><option value="Dizimieu"><option value="Frontonas"><option value="Hières-sur-Amby"><option value="Leyrieu"><option value="Montalieu-Vercieu"><option value="Montcarra"><option value="Moras"><option value="Morestel"><option value="Optevoz"><option value="Panossas"><option value="Parmilieu"><option value="Porcieu-Amblagnieu"><option value="Saint-Baudille-de-la-Tour"><option value="Saint-Chef"><option value="Saint-Hilaire-de-Brens"><option value="Saint-Marcel-Bel-Accueil"><option value="Saint-Romain-de-Jalionas"><option value="Saint-Sorlin-de-Morestel"><option value="Saint-Victor-de-Morestel"><option value="Salagnon"><option value="Sermérieu"><option value="Siccieu-Saint-Julien-et-Carisieu"><option value="Soleymieu"><option value="Tignieu-Jameyzieu"><option value="Trept"><option value="Vasselin"><option value="Vénérieu"><option value="Vernas"><option value="Vertrieu"><option value="Veyssilieu"><option value="Vézeronce-Curtin"><option value="Vignieu"><option value="Villemoirieu"><option value="Anthon"><option value="Charvieu-Chavagneux"><option value="Chavanoz"><option value="Janneyrias"><option value="Pont-de-Chéruy"><option value="Villette-d'Anthon"><option value="CC Les Balcons du Dauphiné"><option value="CC Lyon Saint-Exupéry en Dauphiné (LYSED)"></datalist>
-</div>
+<datalist id="dl-themes"></datalist>
 
 <!-- ================= SORTIE ================= -->
 <h2>Résultat</h2>
+<p class="ed-aide">Le JSON est recalculé à chaque modification. Pour un fichier existant, chargez-le d’abord : le formulaire indique alors clairement quel fichier sera remplacé. Les champs JSON non reconnus par le formulaire sont conservés.</p>
 <p id="ed-fichier" class="ed-aide"></p>
 <textarea id="ed-sortie" readonly></textarea>
 <p id="ed-etat" class="ed-ok"></p>
 <div class="ed-boutons">
 <button class="btn" onclick="edCopier()">⧉ Copier</button>
 <button class="btn sec" onclick="edTelecharger()">⬇ Télécharger le fichier</button>
-<button class="btn sec" onclick="edReinit()">↺ Remettre l'exemple</button>
+<button class="btn sec" onclick="edReinit()">↺ Recharger l'exemple</button>
 </div>
 
 <h2>Modifier un JSON existant</h2>
 <div class="ed-bloc">
-<p class="ed-aide">Collez ci-dessous le contenu actuel d'un fichier de <code>data/</code> (collectivité uniquement) : le formulaire se remplit, vous corrigez, le JSON ressort en bas.</p>
-<textarea id="ed-import" style="width:100%;min-height:110px;font-family:ui-monospace,monospace;font-size:.82rem;border:1px solid #d6d3d1;border-radius:8px;padding:10px;box-sizing:border-box"></textarea>
-<div class="ed-boutons" style="margin-top:8px"><button class="btn sec" onclick="edImporter()">Charger dans le formulaire</button></div>
+<p class="ed-aide">Sélectionnez un fichier <code>data/&lt;collectivité&gt;.json</code> sur votre ordinateur, ou collez son contenu ci-dessous. Le fichier reste local : rien n’est envoyé.</p>
+<input type="file" id="ed-fichier-import" class="ed-fichier-import" accept=".json,application/json" onchange="edImporterFichier(this)">
+<textarea id="ed-import" style="width:100%;min-height:110px;font-family:ui-monospace,monospace;font-size:.82rem;border:1px solid #d6d3d1;border-radius:8px;padding:10px;box-sizing:border-box" placeholder="Ou collez ici le contenu du JSON…"></textarea>
+<div class="ed-boutons" style="margin-top:8px"><button class="btn sec" onclick="edImporter()">Charger le JSON collé</button></div>
 </div>
 </section>
 </div>
@@ -163,40 +180,107 @@ l'article se rangera tout seul dans la frise du sujet.</p>
 <footer class="site-footer"><div class="wrap footer-grid"><div><h2>conjuguer</h2><p>Guide et éditeur JSON locaux, aucune donnée ne quitte votre navigateur.</p></div><div><h2>Ressources</h2><p><a href="#guide">Mode d'emploi</a><br><a href="#editeur">Éditeur JSON</a><br><a href="index.html">Retour à l'accueil</a></p></div><div><h2>Collectivités</h2><p>Communes et intercommunalités sont éditables avec le même formulaire.</p></div></div><div class="wrap footer-bottom"><span>Site statique, données versionnées dans le dépôt Git.</span><span>Pas de note, pas de classement des communes.</span></div></footer>
 <script>
 "use strict";
-var COMMUNES=["Annoisin-Chatelans","Arandon-Passins","Les Avenières Veyrins-Thuellin","La Balme-les-Grottes","Le Bouchage","Bouvesse-Quirieu","Brangues","Chamagnieu","Charette","Chozeau","Corbelin","Courtenay","Crémieu","Creys-Mépieu","Dizimieu","Frontonas","Hières-sur-Amby","Leyrieu","Montalieu-Vercieu","Montcarra","Moras","Morestel","Optevoz","Panossas","Parmilieu","Porcieu-Amblagnieu","Saint-Baudille-de-la-Tour","Saint-Chef","Saint-Hilaire-de-Brens","Saint-Marcel-Bel-Accueil","Saint-Romain-de-Jalionas","Saint-Sorlin-de-Morestel","Saint-Victor-de-Morestel","Salagnon","Sermérieu","Siccieu-Saint-Julien-et-Carisieu","Soleymieu","Tignieu-Jameyzieu","Trept","Vasselin","Vénérieu","Vernas","Vertrieu","Veyssilieu","Vézeronce-Curtin","Vignieu","Villemoirieu","Anthon","Charvieu-Chavagneux","Chavanoz","Janneyrias","Pont-de-Chéruy","Villette-d'Anthon","CC Les Balcons du Dauphiné","CC Lyon Saint-Exupéry en Dauphiné (LYSED)"];
-var FICHIERS_INTERCOS={"CC Les Balcons du Dauphiné":"ccbd","CC Lyon Saint-Exupéry en Dauphiné (LYSED)":"lysed"};
+var COLLECTIVITES=[{"nom":"Annoisin-Chatelans","type":"commune","epci":"ccbd","fichier":"annoisin-chatelans.json"},{"nom":"Arandon-Passins","type":"commune","epci":"ccbd","fichier":"arandon-passins.json"},{"nom":"Les Avenières Veyrins-Thuellin","type":"commune","epci":"ccbd","fichier":"les-avenieres-veyrins-thuellin.json"},{"nom":"La Balme-les-Grottes","type":"commune","epci":"ccbd","fichier":"la-balme-les-grottes.json"},{"nom":"Le Bouchage","type":"commune","epci":"ccbd","fichier":"le-bouchage.json"},{"nom":"Bouvesse-Quirieu","type":"commune","epci":"ccbd","fichier":"bouvesse-quirieu.json"},{"nom":"Brangues","type":"commune","epci":"ccbd","fichier":"brangues.json"},{"nom":"Chamagnieu","type":"commune","epci":"ccbd","fichier":"chamagnieu.json"},{"nom":"Charette","type":"commune","epci":"ccbd","fichier":"charette.json"},{"nom":"Chozeau","type":"commune","epci":"ccbd","fichier":"chozeau.json"},{"nom":"Corbelin","type":"commune","epci":"ccbd","fichier":"corbelin.json"},{"nom":"Courtenay","type":"commune","epci":"ccbd","fichier":"courtenay.json"},{"nom":"Crémieu","type":"commune","epci":"ccbd","fichier":"cremieu.json"},{"nom":"Creys-Mépieu","type":"commune","epci":"ccbd","fichier":"creys-mepieu.json"},{"nom":"Dizimieu","type":"commune","epci":"ccbd","fichier":"dizimieu.json"},{"nom":"Frontonas","type":"commune","epci":"ccbd","fichier":"frontonas.json"},{"nom":"Hières-sur-Amby","type":"commune","epci":"ccbd","fichier":"hieres-sur-amby.json"},{"nom":"Leyrieu","type":"commune","epci":"ccbd","fichier":"leyrieu.json"},{"nom":"Montalieu-Vercieu","type":"commune","epci":"ccbd","fichier":"montalieu-vercieu.json"},{"nom":"Montcarra","type":"commune","epci":"ccbd","fichier":"montcarra.json"},{"nom":"Moras","type":"commune","epci":"ccbd","fichier":"moras.json"},{"nom":"Morestel","type":"commune","epci":"ccbd","fichier":"morestel.json"},{"nom":"Optevoz","type":"commune","epci":"ccbd","fichier":"optevoz.json"},{"nom":"Panossas","type":"commune","epci":"ccbd","fichier":"panossas.json"},{"nom":"Parmilieu","type":"commune","epci":"ccbd","fichier":"parmilieu.json"},{"nom":"Porcieu-Amblagnieu","type":"commune","epci":"ccbd","fichier":"porcieu-amblagnieu.json"},{"nom":"Saint-Baudille-de-la-Tour","type":"commune","epci":"ccbd","fichier":"saint-baudille-de-la-tour.json"},{"nom":"Saint-Chef","type":"commune","epci":"ccbd","fichier":"saint-chef.json"},{"nom":"Saint-Hilaire-de-Brens","type":"commune","epci":"ccbd","fichier":"saint-hilaire-de-brens.json"},{"nom":"Saint-Marcel-Bel-Accueil","type":"commune","epci":"ccbd","fichier":"saint-marcel-bel-accueil.json"},{"nom":"Saint-Romain-de-Jalionas","type":"commune","epci":"ccbd","fichier":"saint-romain-de-jalionas.json"},{"nom":"Saint-Sorlin-de-Morestel","type":"commune","epci":"ccbd","fichier":"saint-sorlin-de-morestel.json"},{"nom":"Saint-Victor-de-Morestel","type":"commune","epci":"ccbd","fichier":"saint-victor-de-morestel.json"},{"nom":"Salagnon","type":"commune","epci":"ccbd","fichier":"salagnon.json"},{"nom":"Sermérieu","type":"commune","epci":"ccbd","fichier":"sermerieu.json"},{"nom":"Siccieu-Saint-Julien-et-Carisieu","type":"commune","epci":"ccbd","fichier":"siccieu-saint-julien-et-carisieu.json"},{"nom":"Soleymieu","type":"commune","epci":"ccbd","fichier":"soleymieu.json"},{"nom":"Tignieu-Jameyzieu","type":"commune","epci":"ccbd","fichier":"tignieu-jameyzieu.json"},{"nom":"Trept","type":"commune","epci":"ccbd","fichier":"trept.json"},{"nom":"Vasselin","type":"commune","epci":"ccbd","fichier":"vasselin.json"},{"nom":"Vénérieu","type":"commune","epci":"ccbd","fichier":"venerieu.json"},{"nom":"Vernas","type":"commune","epci":"ccbd","fichier":"vernas.json"},{"nom":"Vertrieu","type":"commune","epci":"ccbd","fichier":"vertrieu.json"},{"nom":"Veyssilieu","type":"commune","epci":"ccbd","fichier":"veyssilieu.json"},{"nom":"Vézeronce-Curtin","type":"commune","epci":"ccbd","fichier":"vezeronce-curtin.json"},{"nom":"Vignieu","type":"commune","epci":"ccbd","fichier":"vignieu.json"},{"nom":"Villemoirieu","type":"commune","epci":"ccbd","fichier":"villemoirieu.json"},{"nom":"CC Les Balcons du Dauphiné","type":"intercommunalité","epci":"ccbd","fichier":"ccbd.json"},{"nom":"Anthon","type":"commune","epci":"lysed","fichier":"anthon.json"},{"nom":"Charvieu-Chavagneux","type":"commune","epci":"lysed","fichier":"charvieu-chavagneux.json"},{"nom":"Chavanoz","type":"commune","epci":"lysed","fichier":"chavanoz.json"},{"nom":"Janneyrias","type":"commune","epci":"lysed","fichier":"janneyrias.json"},{"nom":"Pont-de-Chéruy","type":"commune","epci":"lysed","fichier":"pont-de-cheruy.json"},{"nom":"Villette-d'Anthon","type":"commune","epci":"lysed","fichier":"villette-d-anthon.json"},{"nom":"CC Lyon Saint-Exupéry en Dauphiné (LYSED)","type":"intercommunalité","epci":"lysed","fichier":"lysed.json"}];
+var DONNEES={"Morestel":{"nom":"Morestel","epci":"ccbd","mode_publication":"Délibérations individuelles (1 PDF = 1 délibération, numérotée)","source":"mairie.morestel.fr + Pappers (miroir préfecture)","note":"Le site de la commune ne charge que les 6 dernières délibérations de son archive ; l'inventaire complet passe par le miroir Pappers / préfecture.","seances":[{"date":"2019-10-02","themes":["PLU","Urbanisme"]},{"date":"2022-11-14","themes":["Finances","Compte administratif"]},{"date":"2023-02-21","themes":["PLU","Urbanisme","Logement"]},{"date":"2023-08-03","themes":["Maison de l'Amitié","Marchés publics","Travaux"]},{"date":"2023-09-25","themes":["Police municipale","Personnel","Subventions","Tourisme","Déchets"]},{"date":"2025-07-28","themes":["Budget","Marchés publics","Mobilité électrique","Éclairage public","École","Culture"]}],"sujets":[{"id":"m-plu","emoji":"🗺️","titre":"PLU de Morestel","desc":"Prescription en 2019, approbation en février 2023. Le même fil existe à Optevoz.","events":[{"date":"2019-10-02","text":"Délibération n°67-2019 : prescription de la révision du PLU."},{"date":"2023-02-21","text":"Délibération n°01-2023 : approbation de la révision du PLU (26 voix pour), après enquête publique et avis du commissaire-enquêteur.","url":"https://mairie.morestel.fr/wp-content/uploads/2026/04/deliberation_01_2023_approbation_21_02_23.pdf"}]},{"id":"m-photo","emoji":"☀️","titre":"Centrale photovoltaïque sur l'ancienne carrière","desc":"Sujet porté par le conseil communautaire des Balcons du Dauphiné, sur le territoire de Morestel.","events":[{"date":"2022-12-15","org":"Conseil communautaire","text":"Délibération n°151-2022 : approbation du Plan Climat Air Énergie Territorial (PCAET), cadre des projets ENR du territoire."},{"date":"2026-02-26","org":"Conseil communautaire","text":"Délibération n°036-2026 : contrat d'engagement pour le développement, la construction et l'exploitation d'une centrale photovoltaïque sur l'ancienne carrière de Morestel (avis favorable du bureau communautaire du 2 février 2026).","url":"https://www.balconsdudauphine.fr/app/uploads/2026/03/del036-2026annexe2contrat-engagement.pdf"}]},{"id":"m-amitie","emoji":"🏠","titre":"Maison de l'Amitié (restructuration)","desc":"Marché de travaux en lots, avec relances sur les lots infructueux.","events":[{"date":"2023-08-03","text":"Délibération n°71-2023 : attribution du marché de restructuration ; lot 6 (carrelage) déclaré infructueux, offres du lot 10 (élévateur PMR) inacceptables, nouvelle procédure adaptée relancée pour ces deux lots.","url":"https://politique.pappers.fr/commune/document/2c06c48ca091097af57da225d641bc2a"}]},{"id":"m-bornes","emoji":"🔌","titre":"Mobilité électrique (bornes de recharge)","desc":"Conventions pour l'implantation de bornes de recharge.","events":[{"date":"2025-07-28","text":"Délibérations n°64 et 65-2025 : convention avec la société SPBR1 et convention de servitude ENEDIS (parcelles AH 513 et AH 337) pour l'alimentation de la borne."}]},{"id":"m-te38","emoji":"💡","titre":"Éclairage public (TE38)","desc":"Travaux route de Grenoble et éclairage public neuf. Le même fil existe à Optevoz.","events":[{"date":"2025-07-28","text":"Délibération n°66-2025 : TE38, travaux route de Grenoble, éclairage public neuf (annule et remplace la délibération n°41-2025)."}]},{"id":"m-budget","emoji":"💶","titre":"Budgets & marchés publics","desc":"Budget principal, budgets annexes (Halles, animation), MAPA.","events":[{"date":"2022-11-14","text":"Délibération n°79-2022 : admission en non-valeur de créances (221,13 €).","url":"https://politique.pappers.fr/commune/document/fd608da5d52c4a93a342f4f82fc7764a"},{"date":"2025-07-28","text":"Délibérations n°56 à 63-2025 : budgets principal et annexes, attribution des MAPA (route de Grenoble, chauffage de la mairie, travaux de la brasserie), non-valeurs, compte à terme."}]},{"id":"m-ecole","emoji":"🍽️","titre":"École & restauration scolaire","desc":"Règlement du restaurant scolaire, effectifs.","events":[{"date":"2025-07-28","text":"Règlement du restaurant scolaire applicable à la rentrée 2025 ; modification du tableau des effectifs du personnel communal (délibérations n°67 à 69-2025)."}]}]},"Optevoz":{"nom":"Optevoz","epci":"ccbd","mode_publication":"Comptes rendus intégraux (1 PDF = 1 séance)","source":"Site de la commune","note":"Données extraites des résumés d'indexation des 51 comptes rendus 2018-2025. Les montants et votes exacts restent à consolider par lecture du texte intégral.","seances":[{"date":"2018-11-05","themes":["Bâtiments & voirie","Urbanisme","Enfance & jeunesse","Budget","Communication"]},{"date":"2019-01-07","themes":["Éclairage public","Budget","PLU","École"]},{"date":"2019-02-04","themes":["Environnement","Patrimoine","Salle des fêtes","Téléalarme"]},{"date":"2019-03-04","themes":["Commerces & baux","Vidéo-protection","Urbanisme","Jobs d'été"]},{"date":"2019-03-27","themes":["Budget","Compte administratif"]},{"date":"2019-04-01","themes":["Voirie","Environnement","Enfance & jeunesse"]},{"date":"2019-05-06","themes":["Vidéo-protection","Sécurité civile","Espaces naturels"]},{"date":"2019-06-03","themes":["Commerces & baux","Éclairage public","École"]},{"date":"2019-07-01","themes":["Voirie","PLU","Salle des fêtes","Communication"]},{"date":"2019-07-22","themes":["Éclairage public","Vidéo-protection","Éolien","Jobs d'été"]},{"date":"2019-09-02","themes":["Sécurité routière","Éolien","Déchets","École","PLU"]},{"date":"2019-10-07","themes":["Chaufferie bois","Salle des fêtes","Éolien","Logement"]},{"date":"2019-11-04","themes":["Voirie","Salle des fêtes","Social","Portage de repas"]},{"date":"2019-12-02","themes":["Salle polyvalente","PLU","Portage de repas","Patrimoine"]},{"date":"2020-01-06","themes":["Salle polyvalente","Contentieux","Éclairage public"]},{"date":"2020-02-03","themes":["Éclairage public","École","Budget"]},{"date":"2020-03-02","themes":["(quorum non atteint)"]},{"date":"2020-03-09","themes":["Éclairage public","Covid-19","Budget"]},{"date":"2020-04-08","themes":["Covid-19","Logement","Déchets","École"]},{"date":"2020-04-22","themes":["Covid-19","Voirie","École","Solidarité"]},{"date":"2020-10-06","themes":["Covid-19","Publication des comptes rendus","Déchets","Forêt"]},{"date":"2020-11-10","themes":["Élus","Contentieux","RGPD","Éclairage public"]},{"date":"2020-12-01","themes":["Salle polyvalente","École","Budget","Sécurité civile","Agents municipaux"]},{"date":"2021-02-02","themes":["Commerces & baux","Stationnement","Communication","Solidarité"]},{"date":"2021-03-02","themes":["Éclairage public","Communication","Covid-19"]},{"date":"2021-03-30","themes":["Budget","Numérique scolaire"]},{"date":"2021-05-11","themes":["Agents municipaux","Éclairage public","Cimetière","Carrière"]},{"date":"2021-06-01","themes":["Social","Urbanisme","Sécurité"]},{"date":"2021-09-21","themes":["Logement social","Chaufferie bois","Salle polyvalente"]},{"date":"2021-10-07","themes":["Chaufferie bois","Intercommunalité","Salle des fêtes"]},{"date":"2021-11-10","themes":["Commerces & baux","École","Voirie"]},{"date":"2021-12-07","themes":["Agents municipaux","Salle polyvalente","Communication","Covid-19"]},{"date":"2022-02-08","themes":["Contentieux","Intercommunalité","École"]},{"date":"2022-03-15","themes":["Salle polyvalente","Subventions","ADMR"]},{"date":"2022-03-31","themes":["Budget","Compte administratif"]},{"date":"2022-04-12","themes":["Voirie","Budget","ADMR","École"]},{"date":"2023-02-21","themes":["Agents municipaux","Chaufferie bois","Ludothèque","Numérique scolaire","Jobs d'été"]},{"date":"2023-03-28","themes":["Budget","Salle des fêtes"]},{"date":"2023-05-02","themes":["Voirie","École","ADMR","Environnement","Énergie nucléaire"]},{"date":"2023-07-10","themes":["PLU","École","Salle des fêtes"]},{"date":"2023-10-10","themes":["Voirie","Chaufferie bois","Logement"]},{"date":"2023-12-12","themes":["Numérique scolaire","Agents municipaux","Carrière","Salle des fêtes"]},{"date":"2024-02-13","themes":["Agents municipaux","Énergies renouvelables","Social"]},{"date":"2024-03-26","themes":["Agents municipaux","Santé","École","Budget"]},{"date":"2024-04-09","themes":["Budget","Compte administratif"]},{"date":"2024-05-28","themes":["Environnement","École","Subventions","Énergie nucléaire"]},{"date":"2024-07-09","themes":["PLU","Énergies renouvelables","Carrière","Environnement"]},{"date":"2024-10-01","themes":["Salle des fêtes","Logement social","Énergies renouvelables","Numérique scolaire"]},{"date":"2024-11-19","themes":["Agents municipaux","Téléalarme","École","Subventions"]},{"date":"2025-02-18","themes":["Voirie","École","Solidarité","Jobs d'été"]}],"sujets":[{"id":"salle","emoji":"🏗️","titre":"Salle des fêtes / polyvalente","desc":"Du problème de bruit (2018) à l'achat foncier puis au financement budgétaire.","events":[{"date":"2018-11-05","text":"Plaintes de bruit ; usage de la salle communale maintenu."},{"date":"2019-10-07","text":"Transferts financiers pour la rénovation ; question du dépôt de caution lié au bruit."},{"date":"2020-01-06","text":"Rénovation de la salle polyvalente à l'ordre du jour."},{"date":"2020-12-01","text":"Approbation d'un projet de nouvelle salle communale."},{"date":"2021-09-21","text":"Acquisition de terrain pour la salle polyvalente."},{"date":"2021-12-07","text":"Achat d'une parcelle ; demande de subvention chauffage salle + école."},{"date":"2022-03-15","text":"Acquisition d'une partie de la parcelle B099 pour le projet."},{"date":"2023-03-28","text":"Budget 2023 : moyens dégagés pour la nouvelle salle des fêtes."},{"date":"2023-12-12","text":"Exonération de frais de chauffage pour des locations."},{"date":"2024-10-01","text":"Décisions sur les frais de chauffage de la salle des fêtes."}]},{"id":"chaufferie","emoji":"🔥","titre":"Chaufferie bois (mairie + école)","desc":"Quatre ans entre l'identification du besoin et le marché.","events":[{"date":"2019-10-07","text":"Remplacement de la chaudière évoqué."},{"date":"2021-09-21","text":"Étude de solutions de chauffage des bâtiments communaux."},{"date":"2021-10-07","text":"Chaudière bois approuvée : 175 300 €, subventions Département/Région demandées."},{"date":"2023-02-21","text":"Validation du marché de la chaufferie bois."},{"date":"2023-10-10","text":"Assurance de la chaufferie ; convention chauffage de l'Auberge avec AIH."}]},{"id":"plu","emoji":"🗺️","titre":"PLU (plan local d'urbanisme)","desc":"Révision, approbation, contentieux, nouvelle révision générale.","events":[{"date":"2019-01-07","text":"Révision du PLU évoquée."},{"date":"2019-07-01","text":"Report de l'approbation."},{"date":"2019-09-02","text":"Approbation de la révision du PLU."},{"date":"2019-12-02","text":"Recours contentieux contre le PLU."},{"date":"2021-06-01","text":"Refus du transfert de la compétence urbanisme à la communauté de communes."},{"date":"2023-07-10","text":"Révision générale ; désignation du bureau d'études."},{"date":"2024-07-09","text":"Poursuite de la révision du PLU."}]},{"id":"carriere","emoji":"⛏️","titre":"La carrière","desc":"Le positionnement municipal bascule entre 2021 et 2024.","events":[{"date":"2021-05-11","text":"Avis favorable sur l'extension de la carrière."},{"date":"2023-12-12","text":"Avis demandé sur la réouverture et l'extension."},{"date":"2024-07-09","text":"Opposition à l'extension de la carrière."}]},{"id":"enr","emoji":"⚡","titre":"Énergies renouvelables","desc":"Éolien, photovoltaïque, zones d'accélération.","events":[{"date":"2019-07-22","text":"Projet éolien à l'étude."},{"date":"2019-10-07","text":"Suite du projet éolien."},{"date":"2021-07-01","text":"Séance supplémentaire bâtiments + énergies renouvelables."},{"date":"2024-02-13","text":"Repérage de zones d'accélération ENR."},{"date":"2024-07-09","text":"Photovoltaïque sur le toit de l'école."},{"date":"2024-10-01","text":"Validation des zones ENR."}]},{"id":"numerique","emoji":"💻","titre":"Numérique à l'école (TNE / ENT)","desc":"Du matériel plan de relance à la seconde candidature TNE.","events":[{"date":"2021-03-30","text":"Subvention matériel numérique scolaire (plan de relance)."},{"date":"2023-02-21","text":"Candidature au Territoire Numérique Éducatif."},{"date":"2023-12-12","text":"Prolongation TNE, déploiement de l'ENT."},{"date":"2024-10-01","text":"Validation d'une seconde candidature TNE."}]},{"id":"social","emoji":"❤️","titre":"Social & personnes âgées","desc":"Téléalarme, repas des aînés, ADMR, soins à domicile.","events":[{"date":"2019-02-04","text":"Renouvellement du contrat de téléalarme."},{"date":"2019-12-02","text":"Portage de repas pour les seniors."},{"date":"2020-10-06","text":"Repas des aînés remplacé par un colis (covid)."},{"date":"2021-12-07","text":"Repas des aînés annulé (covid)."},{"date":"2022-03-15","text":"Refus SSIAD, choix de l'ADMR Val d'Amby."},{"date":"2022-04-12","text":"Subvention ADMR : 400 €."},{"date":"2024-02-13","text":"Participation financière au repas des aînés votée."},{"date":"2024-11-19","text":"Renouvellement téléalarme (CCAS de Bourgoin-Jallieu) ; subvention centre de soins Les Lauzes."}]},{"id":"agents","emoji":"👩‍💼","titre":"Agents municipaux","desc":"RIFSEEP, primes, protection et retraite complémentaire.","events":[{"date":"2021-12-07","text":"RIFSEEP, heures supplémentaires, chèques cadeaux."},{"date":"2023-02-21","text":"Création d'un poste administratif à temps partiel."},{"date":"2023-12-12","text":"Prime exceptionnelle de pouvoir d'achat."},{"date":"2024-02-13","text":"Protection sociale complémentaire des agents."},{"date":"2024-03-26","text":"Création de postes pour les services techniques."},{"date":"2024-11-19","text":"Retraite complémentaire : 15 €/agent/mois."}]},{"id":"eclairage","emoji":"💡","titre":"Éclairage public","desc":"SEDI, rénovation des lanternes, lavoir, TE38. Le même fil existe à Morestel.","events":[{"date":"2019-01-07","text":"Transfert de la compétence éclairage au SEDI."},{"date":"2019-06-03","text":"Projet de rénovation des luminaires."},{"date":"2019-07-22","text":"Éclairage du lavoir."},{"date":"2020-02-03","text":"Lavoir et éclairage public à l'ordre du jour."},{"date":"2020-03-09","text":"Projet d'éclairage TE38."},{"date":"2021-03-02","text":"Financement de la rénovation de 44 lanternes."},{"date":"2021-05-11","text":"Éclairage du parking de l'auberge."}]},{"id":"communication","emoji":"📢","titre":"Communication municipale","desc":"Publication des comptes rendus, Facebook, Panneau Pocket.","events":[{"date":"2020-10-06","text":"Choix du format de publication des comptes rendus : intégralité en ligne, décisions au panneau."},{"date":"2021-02-02","text":"Création d'une page Facebook."},{"date":"2021-03-02","text":"Adoption de l'application Panneau Pocket."},{"date":"2021-12-07","text":"Retrait des annonces commerciales de Panneau Pocket."}]},{"id":"covid","emoji":"🦠","titre":"Covid-19","desc":"Séances en visio ou à huis clos, solidarité, loyers.","events":[{"date":"2020-03-09","text":"Premiers points coronavirus en conseil."},{"date":"2020-04-08","text":"Visio : élections, incendie déchetterie, dispenses de loyers, écoles."},{"date":"2020-04-22","text":"Visio : action masques lavables (subvention carburant 100 €)."},{"date":"2020-10-06","text":"Huis clos ; repas des aînés remplacé par un colis."},{"date":"2021-02-02","text":"Fond de solidarité municipale pour les commerces touchés."},{"date":"2021-12-07","text":"Dernières mesures covid (repas annulé)."}]}]},"CC Les Balcons du Dauphiné":{"nom":"CC Les Balcons du Dauphiné","type":"intercommunalité","mode_publication":"Délibérations du conseil communautaire","source":"Site de la communauté de communes","note":"Les occurrences ci-dessous reprennent des délibérations déjà documentées dans les données du projet. Elles sont présentées ici dans l'espace propre au conseil communautaire.","seances":[{"date":"2022-12-15","themes":["Énergies renouvelables","Plan climat"]},{"date":"2026-02-26","themes":["Énergies renouvelables","Urbanisme"],"url":"https://www.balconsdudauphine.fr/app/uploads/2026/03/del036-2026annexe2contrat-engagement.pdf"},{"date":"2026-12-17","themes":["Délibérations communautaires"],"url":"https://www.balconsdudauphine.fr/app/uploads/2026/12/Liste-des-deliberations.pdf"}],"sujets":[{"id":"cc-enr","emoji":"☀️","titre":"Énergies renouvelables et ancienne carrière de Morestel","desc":"Le cadre climatique puis le projet photovoltaïque porté par le conseil communautaire sur le territoire de Morestel.","events":[{"date":"2022-12-15","org":"Conseil communautaire","text":"Délibération n°151-2022 : approbation du Plan Climat Air Énergie Territorial (PCAET), cadre des projets ENR du territoire."},{"date":"2026-02-26","org":"Conseil communautaire","text":"Délibération n°036-2026 : contrat d'engagement pour le développement, la construction et l'exploitation d'une centrale photovoltaïque sur l'ancienne carrière de Morestel.","url":"https://www.balconsdudauphine.fr/app/uploads/2026/03/del036-2026annexe2contrat-engagement.pdf"}]}]},"CC Lyon Saint-Exupéry en Dauphiné (LYSED)":{"nom":"CC Lyon Saint-Exupéry en Dauphiné (LYSED)","type":"intercommunalité","mode_publication":"Délibérations du conseil communautaire","source":"Site de la communauté de communes","note":"Aucune séance ni délibération communautaire collectée pour le moment.","seances":[],"sujets":[]}};
+var THEMES=["(quorum non atteint)","ADMR","Agents municipaux","Budget","Bâtiments & voirie","Carrière","Chaufferie bois","Cimetière","Commerces & baux","Communication","Compte administratif","Contentieux","Covid-19","Culture","Déchets","Délibérations communautaires","Enfance & jeunesse","Environnement","Espaces naturels","Finances","Forêt","Intercommunalité","Jobs d'été","Logement","Logement social","Ludothèque","Maison de l'Amitié","Marchés publics","Mobilité électrique","Numérique scolaire","PLU","Patrimoine","Personnel","Plan climat","Police municipale","Portage de repas","Publication des comptes rendus","RGPD","Salle des fêtes","Salle polyvalente","Santé","Social","Solidarité","Stationnement","Subventions","Sécurité","Sécurité civile","Sécurité routière","Tourisme","Travaux","Téléalarme","Urbanisme","Vidéo-protection","Voirie","Éclairage public","École","Élus","Énergie nucléaire","Énergies renouvelables","Éolien"];
+var EMOJIS=["📌","🏗️","🔥","🗺️","⛏️","⚡","💻","❤️","👩‍💼","💡","📢","🦠","🌳","🚗","🏫","💰","📄","🔎","🌱","🏘️","🚰","♻️","📚","🎽"];
 
 function slug(t){
-  return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase();
+  return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase();
 }
-function echapper(s){var d=document.createElement("div");d.textContent=s||"";return d.innerHTML;}
-function val(id){return document.getElementById(id).value.trim();}
+function echapper(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function val(id){var el=document.getElementById(id);return el?el.value.trim():"";}
 function dateOk(d){return /^\d{4}-\d{2}-\d{2}$/.test(d);}
+function copie(o){return o==null?null:JSON.parse(JSON.stringify(o));}
+function metaCollectivite(nom){
+  for(var i=0;i<COLLECTIVITES.length;i++){if(COLLECTIVITES[i].nom===nom)return COLLECTIVITES[i];}
+  return null;
+}
+function nomFichierCol(nom){var m=metaCollectivite(nom);return m?m.fichier:(slug(nom)||"collectivite")+".json";}
 
-/* ---------- état du formulaire collectivité ---------- */
-function edExempleCol(){return {nom:"CC Les Balcons du Dauphiné",type:"intercommunalité",epci:"ccbd",mode:"Comptes rendus intégraux (1 PDF = 1 séance)",source:"Site de la communauté de communes",note:"Exemple prérempli : remplacez ou corrigez, puis téléchargez data/ccbd.json.",
+/* ---------- état et exemples ---------- */
+function edExempleCol(){return {nom:"CC Les Balcons du Dauphiné",type:"intercommunalité",epci:"ccbd",mode:"Comptes rendus intégraux (1 PDF = 1 séance)",source:"Site de la communauté de communes",note:"Exemple prérempli : cliquez dans un champ grisé pour l'effacer, ou chargez les données existantes.",
   seances:[{date:"2025-06-13",themes:["Budget","Voirie"]}],
   sujets:[{id:"cc-plui",emoji:"🗺️",titre:"PLUi intercommunal",desc:"Exemple de sujet communautaire, suivi à travers les séances du conseil.",
     events:[{date:"2025-06-13",text:"Présentation de l'avancement du PLUi en conseil communautaire.",url:"",org:"Conseil communautaire"}]}]};}
 var etat=edExempleCol();
+var originalCol=null;
+var fichierCharge="";
+var formulaireModifie=false;
+var exempleCol=true;
+var exemplePre=false;
+var modeCourant="col";
 
+function edNettoyerExemple(){
+  var els=document.querySelectorAll(".ed-exemple");
+  for(var i=0;i<els.length;i++)els[i].classList.remove("ed-exemple");
+}
+function edMarquerExemple(panelId){
+  var els=document.querySelectorAll("#"+panelId+" input:not([type=checkbox]), #"+panelId+" textarea");
+  for(var i=0;i<els.length;i++){if(els[i].value)els[i].classList.add("ed-exemple");}
+}
+function edEffaceExempleCol(){
+  etat={nom:"",type:"commune",epci:"",mode:"",source:"",note:"",seances:[],sujets:[]};
+  originalCol=null;fichierCharge="";formulaireModifie=false;exempleCol=false;
+  edNettoyerExemple();rendTout();edMaj();
+}
+function edEffaceExemplePre(){
+  ["p-commune","p-sujet","p-date","p-source","p-titre","p-url","p-note"].forEach(function(id){document.getElementById(id).value="";});
+  exemplePre=false;edNettoyerExemple();edMajPresseSujets();edMaj();
+}
+function edTouche(){
+  formulaireModifie=true;
+  if(exempleCol){exempleCol=false;edNettoyerExemple();}
+}
 function edOnglet(o){
   document.getElementById("panneau-col").classList.toggle("ed-cache",o!=="col");
   document.getElementById("panneau-pre").classList.toggle("ed-cache",o!=="pre");
   document.getElementById("tab-col").classList.toggle("actif",o==="col");
   document.getElementById("tab-pre").classList.toggle("actif",o==="pre");
+  if(o==="pre")edMajPresseSujets();
   edMaj();
 }
 
-/* ---------- rendu collectivité ---------- */
-function champInput(prop,ph){
-  return '<input value="'+echapper(prop.v==null?"":prop.v)+'" placeholder="'+ph+'" oninput="edSet(\''+prop.chemin+'\',this.value)">';
+/* ---------- chargement des données ---------- */
+function edEventDepuisDonnees(e){return {date:e.date||"",text:e.text||"",url:e.url||"",org:e.org||"",_original:copie(e)};}
+function edSujetDepuisDonnees(s){return {id:s.id||"",emoji:s.emoji||"📌",titre:s.titre||"",desc:s.desc||"",_original:copie(s),events:(s.events||[]).map(edEventDepuisDonnees)};}
+function edChargerDonnees(d){
+  var meta=metaCollectivite(d.nom);
+  if(!meta){alert("Collectivité hors périmètre : "+d.nom);return false;}
+  originalCol=copie(d);fichierCharge=meta.fichier;formulaireModifie=false;exempleCol=false;edNettoyerExemple();
+  etat={nom:d.nom,type:d.type||meta.type,epci:d.epci==null?meta.epci:d.epci,mode:d.mode_publication||"",source:d.source||"",note:d.note||"",
+    seances:(d.seances||[]).map(function(s){return {date:s.date||"",themes:(s.themes||[]).slice(),url:s.url||"",_original:copie(s)};}),
+    sujets:(d.sujets||[]).map(edSujetDepuisDonnees)};
+  rendTout();edMaj();return true;
 }
+function edNouvelleCollectivite(nom){
+  var meta=metaCollectivite(nom);if(!meta)return;
+  originalCol=null;fichierCharge="";formulaireModifie=false;exempleCol=false;edNettoyerExemple();
+  etat={nom:nom,type:meta.type,epci:meta.epci,mode:"",source:"",note:"",seances:[],sujets:[]};
+  rendTout();edMaj();
+}
+function edChoixCollectivite(){
+  var nom=val("c-nom");
+  if(!nom){edEffaceExempleCol();return;}
+  if(formulaireModifie&&!confirm("Changer de collectivité remplacera le formulaire actuel. Continuer ?")){
+    document.getElementById("c-nom").value=etat.nom;return;
+  }
+  if(DONNEES[nom])edChargerDonnees(DONNEES[nom]);else edNouvelleCollectivite(nom);
+}
+function edChargerExistant(){
+  var nom=val("c-nom");if(!DONNEES[nom])return;
+  if(formulaireModifie&&!confirm("Remplacer le formulaire par les données existantes de "+nom+" ?"))return;
+  edChargerDonnees(DONNEES[nom]);
+}
+
+/* ---------- rendu collectivité ---------- */
 function rendSeance(i){
   var s=etat.seances[i];
   return '<div class="ed-ligne"><div class="ed-mini">'
   +'<div><label>Date (AAAA-MM-JJ)</label><input type="date" value="'+echapper(s.date)+'" onchange="edSeance('+i+',\'date\',this.value)"></div>'
-  +'<div><label>Thèmes (séparés par des virgules)</label><input value="'+echapper(s.themes.join(", "))+'" oninput="edSeance('+i+',\'themes\',this.value)"></div>'
+  +'<div><label>Thèmes existants ou nouveaux, séparés par des virgules</label><input list="dl-themes" value="'+echapper(s.themes.join(", "))+'" oninput="edSeance('+i+',\'themes\',this.value)"></div>'
   +'<div><label>URL source (facultatif)</label><input value="'+echapper(s.url||"")+'" placeholder="https://…" oninput="edSeance('+i+',\'url\',this.value)"></div>'
   +'</div><button class="ed-sup" onclick="edSupprSeance('+i+')">✕ Supprimer cette séance</button></div>';
 }
@@ -211,10 +295,18 @@ function rendEvent(si,i){
 }
 function rendSujet(i){
   var s=etat.sujets[i];
+  var existants=DONNEES[etat.nom]?(DONNEES[etat.nom].sujets||[]):[];
+  var options='<option value="">Nouveau sujet ou sujet importé</option>';
+  existants.forEach(function(x){
+    var utilise=etat.sujets.some(function(y,j){return j!==i&&y.id===x.id;});
+    options+='<option value="'+echapper(x.id)+'"'+(s.id===x.id?" selected":"")+(utilise?" disabled":"")+'>'+echapper(x.titre+" ("+x.id+")")+'</option>';
+  });
+  var emojis=EMOJIS.map(function(e){return '<button type="button" onclick="edChoisirEmoji('+i+',\''+e+'\')">'+e+'</button>';}).join("");
   return '<div class="ed-ligne"><div class="ed-mini">'
-  +'<div><label>Identifiant (sans espace)</label><input value="'+echapper(s.id)+'" oninput="edSujet('+i+',\'id\',this.value)"></div>'
-  +'<div><label>Emoji</label><input value="'+echapper(s.emoji)+'" oninput="edSujet('+i+',\'emoji\',this.value)"></div>'
-  +'<div style="grid-column:span 2"><label>Titre</label><input value="'+echapper(s.titre)+'" oninput="edSujet('+i+',\'titre\',this.value)"></div>'
+  +'<div><label>Sujet existant</label><select onchange="edChoisirSujet('+i+',this.value)">'+options+'</select></div>'
+  +'<div><label>Identifiant</label><input id="c-sujet-id-'+i+'" value="'+echapper(s.id)+'" oninput="edSujet('+i+',\'id\',this.value)"></div>'
+  +'<div><label>Emoji</label><div class="ed-emoji-ligne"><input id="c-sujet-emoji-'+i+'" value="'+echapper(s.emoji)+'" oninput="edSujet('+i+',\'emoji\',this.value)"><button type="button" class="ed-emoji-btn" onclick="edEmojiToggle('+i+')" aria-label="Ouvrir la palette d’emojis">☺</button></div><div id="ed-emoji-'+i+'" class="ed-emoji-panel ed-cache">'+emojis+'</div></div>'
+  +'<div style="grid-column:span 2"><label>Titre</label><input id="c-sujet-titre-'+i+'" value="'+echapper(s.titre)+'" oninput="edSujet('+i+',\'titre\',this.value)"></div>'
   +'<div style="grid-column:span 4"><label>Description</label><input value="'+echapper(s.desc)+'" oninput="edSujet('+i+',\'desc\',this.value)"></div>'
   +'</div><p class="ed-aide" style="margin:8px 0 0">Événements :</p><div class="ed-events">'+s.events.map(function(e,j){return rendEvent(i,j);}).join("")+'</div>'
   +'<button class="ed-ajout" onclick="edAjoutEvent('+i+')">+ Ajouter un événement</button> '
@@ -229,21 +321,59 @@ function rendTout(){
   document.getElementById("c-note").value=etat.note||"";
   document.getElementById("c-seances").innerHTML=etat.seances.map(function(s,i){return rendSeance(i);}).join("");
   document.getElementById("c-sujets").innerHTML=etat.sujets.map(function(s,i){return rendSujet(i);}).join("");
+  if(exempleCol)edMarquerExemple("panneau-col");
 }
 
 /* ---------- mutateurs ---------- */
-function edAjoutSeance(){etat.seances.push({date:"",themes:[],url:""});rendTout();edMaj();}
-function edSupprSeance(i){etat.seances.splice(i,1);rendTout();edMaj();}
-function edSeance(i,k,v){etat.seances[i][k]=(k==="themes")?v.split(",").map(function(x){return x.trim();}).filter(Boolean):v;edMaj();}
-function edAjoutSujet(){etat.sujets.push({id:"",emoji:"📌",titre:"",desc:"",events:[]});rendTout();edMaj();}
-function edSupprSujet(i){etat.sujets.splice(i,1);rendTout();edMaj();}
-function edSujet(i,k,v){etat.sujets[i][k]=v;edMaj();}
-function edAjoutEvent(si){etat.sujets[si].events.push({date:"",text:""});rendTout();edMaj();}
-function edSupprEvent(si,i){etat.sujets[si].events.splice(i,1);rendTout();edMaj();}
-function edEvent(si,i,k,v){etat.sujets[si].events[i][k]=v;edMaj();}
+function edAjoutSeance(){edTouche();etat.seances.push({date:"",themes:[],url:""});rendTout();edMaj();}
+function edSupprSeance(i){edTouche();etat.seances.splice(i,1);rendTout();edMaj();}
+function edSeance(i,k,v){edTouche();etat.seances[i][k]=(k==="themes")?v.split(",").map(function(x){return x.trim();}).filter(Boolean):v;edMaj();}
+function edAjoutSujet(){edTouche();etat.sujets.push({id:"",emoji:"📌",titre:"",desc:"",events:[]});rendTout();edMaj();}
+function edSupprSujet(i){edTouche();etat.sujets.splice(i,1);rendTout();edMaj();}
+function edSujet(i,k,v){
+  edTouche();var s=etat.sujets[i];var ancienTitre=s.titre;
+  if(k==="titre"&&(!s.id||s.id===slug(ancienTitre)))s.id=slug(v);
+  s[k]=v;
+  if(k==="titre"){var champ=document.getElementById("c-sujet-id-"+i);if(champ)champ.value=s.id;}
+  edMaj();
+}
+function edChoisirSujet(i,id){
+  var nouveau={id:"",emoji:"📌",titre:"",desc:"",events:[]};
+  if(id){
+    var liste=DONNEES[etat.nom]?(DONNEES[etat.nom].sujets||[]):[];
+    var trouve=null;liste.forEach(function(s){if(s.id===id)trouve=s;});
+    if(!trouve)return;nouveau=edSujetDepuisDonnees(trouve);
+  }
+  if(!confirm(id?"Remplacer le sujet affiché par « "+id+" » ?":"Effacer le sujet affiché pour en créer un nouveau ?"))return;
+  edTouche();etat.sujets[i]=nouveau;rendTout();edMaj();
+}
+function edEmojiToggle(i){document.getElementById("ed-emoji-"+i).classList.toggle("ed-cache");}
+function edChoisirEmoji(i,e){
+  edTouche();etat.sujets[i].emoji=e;
+  var champ=document.getElementById("c-sujet-emoji-"+i);if(champ)champ.value=e;
+  document.getElementById("ed-emoji-"+i).classList.add("ed-cache");edMaj();
+}
+function edAjoutEvent(si){edTouche();etat.sujets[si].events.push({date:"",text:""});rendTout();edMaj();}
+function edSupprEvent(si,i){edTouche();etat.sujets[si].events.splice(i,1);rendTout();edMaj();}
+function edEvent(si,i,k,v){edTouche();etat.sujets[si].events[i][k]=v;edMaj();}
+
+/* ---------- presse ---------- */
+function edMajPresseSujets(){
+  var nom=val("p-commune"),select=document.getElementById("p-sujet"),actuel=select.value;
+  var sujets=DONNEES[nom]?(DONNEES[nom].sujets||[]):[];
+  var html="";
+  if(!nom)html='<option value="">Choisir d’abord une collectivité…</option>';
+  else if(!sujets.length)html='<option value="">Aucun sujet enregistré</option>';
+  else{
+    html='<option value="">Choisir un sujet…</option>';
+    sujets.forEach(function(s){html+='<option value="'+echapper(s.id)+'">'+echapper(s.titre+" ("+s.id+")")+'</option>';});
+  }
+  select.innerHTML=html;
+  select.value=sujets.some(function(s){return s.id===actuel;})?actuel:"";
+}
+function edChoixPresseCollectivite(){exemplePre=false;edNettoyerExemple();edMajPresseSujets();edMaj();}
 
 /* ---------- construction + validation ---------- */
-var modeCourant="col";
 function edMaj(){
   var pan=document.getElementById("panneau-pre");
   modeCourant=pan.classList.contains("ed-cache")?"col":"pre";
@@ -252,103 +382,162 @@ function edMaj(){
   if(modeCourant==="col"){
     etat.nom=val("c-nom");etat.type=val("c-type");etat.epci=val("c-epci");etat.mode=val("c-mode");
     etat.source=val("c-source");etat.note=val("c-note");
-    if(!etat.nom)erreurs.push("Le nom est obligatoire.");
+    if(!etat.nom)erreurs.push("La collectivité est obligatoire.");
+    else if(!metaCollectivite(etat.nom))erreurs.push("La collectivité est hors périmètre.");
     etat.seances.forEach(function(s,i){
       if(!dateOk(s.date))erreurs.push("Séance "+(i+1)+" : date invalide ou manquante.");
       if(!s.themes.length)erreurs.push("Séance "+(i+1)+" : indiquez au moins un thème.");
     });
+    var ids={};
     etat.sujets.forEach(function(s,i){
       if(!s.id)erreurs.push("Sujet "+(i+1)+" : identifiant obligatoire.");
       if(/\s/.test(s.id))erreurs.push("Sujet "+(i+1)+" : l'identifiant ne doit pas contenir d'espace.");
+      if(ids[s.id])erreurs.push("Sujet "+(i+1)+" : identifiant dupliqué « "+s.id+" ».");ids[s.id]=true;
       if(!s.titre)erreurs.push("Sujet "+(i+1)+" : titre obligatoire.");
       s.events.forEach(function(e,j){
         if(!dateOk(e.date))erreurs.push("Sujet "+(i+1)+", événement "+(j+1)+" : date invalide ou manquante.");
         if(!e.text)erreurs.push("Sujet "+(i+1)+", événement "+(j+1)+" : texte obligatoire.");
       });
     });
-    obj={nom:etat.nom};
-    if(etat.type)obj.type=etat.type;
-    if(etat.epci)obj.epci=etat.epci;
-    if(etat.mode)obj.mode_publication=etat.mode;
-    if(etat.source)obj.source=etat.source;
-    if(etat.note)obj.note=etat.note;
-    obj.seances=etat.seances.map(function(s){var se={date:s.date,themes:s.themes};if(s.url)se.url=s.url;return se;});
+    obj=copie(originalCol)||{};obj.nom=etat.nom;
+    if(etat.type)obj.type=etat.type;else delete obj.type;
+    if(etat.epci)obj.epci=etat.epci;else delete obj.epci;
+    if(etat.mode)obj.mode_publication=etat.mode;else delete obj.mode_publication;
+    if(etat.source)obj.source=etat.source;else delete obj.source;
+    if(etat.note)obj.note=etat.note;else delete obj.note;
+    obj.seances=etat.seances.map(function(s){
+      var se=copie(s._original)||{};se.date=s.date;se.themes=s.themes.slice();
+      if(s.url)se.url=s.url;else delete se.url;return se;
+    });
     obj.sujets=etat.sujets.map(function(s){
-      var su={id:s.id,emoji:s.emoji,titre:s.titre};
-      if(s.desc)su.desc=s.desc;
+      var su=copie(s._original)||{};su.id=s.id;su.emoji=s.emoji;su.titre=s.titre;
+      if(s.desc)su.desc=s.desc;else delete su.desc;
       su.events=s.events.map(function(e){
-        var ev={date:e.date,text:e.text};
-        if(e.url)ev.url=e.url;
-        if(e.org)ev.org=e.org;
+        var ev=copie(e._original)||{};ev.date=e.date;ev.text=e.text;
+        if(e.url)ev.url=e.url;else delete ev.url;
+        if(e.org)ev.org=e.org;else delete ev.org;
         return ev;
       });
       return su;
     });
-    nomFichier=(FICHIERS_INTERCOS[etat.nom]||slug(etat.nom)||"collectivite")+".json";
+    nomFichier=nomFichierCol(etat.nom);
+    var chargeur=document.getElementById("c-charger"),info=document.getElementById("c-existant");
+    chargeur.classList.toggle("ed-cache",!DONNEES[etat.nom]||fichierCharge===nomFichier);
+    info.classList.toggle("ed-cache",!fichierCharge);
+    if(fichierCharge)info.textContent="Fichier chargé : data/"+fichierCharge;
   }else{
     var art={commune:val("p-commune"),sujet:val("p-sujet"),date:val("p-date"),source:val("p-source"),titre:val("p-titre")};
     var url=val("p-url"),note=val("p-note");
     if(!art.commune)erreurs.push("Collectivité obligatoire.");
-    if(!art.sujet)erreurs.push("Identifiant du sujet obligatoire.");
+    if(!art.sujet)erreurs.push("Sujet obligatoire.");
     if(!dateOk(art.date))erreurs.push("Date invalide ou manquante.");
     if(!art.source)erreurs.push("Source obligatoire.");
     if(!art.titre)erreurs.push("Titre obligatoire.");
-    if(url)art.url=url;else art.url="";
-    if(note)art.note=note;
-    obj=art;
-    nomFichier="ligne-presse.json";
+    art.url=url;if(note)art.note=note;
+    obj=art;nomFichier="ligne-presse.json";
   }
 
   var sortie=document.getElementById("ed-sortie");
   sortie.value=erreurs.length?"":JSON.stringify(obj,null,2);
-  document.getElementById("ed-fichier").innerHTML=erreurs.length?""
-    :"Nom de dépôt conseillé : <code>data/"+echapper(nomFichier)+(modeCourant==="pre"?" (ligne à coller dans le tableau <code>articles</code> de presse.json)":"")+"</code>";
+  document.getElementById("ed-fichier").innerHTML=erreurs.length?"":(modeCourant==="pre"
+    ?"Ligne à ajouter dans <code>data/presse.json</code>, tableau <code>articles</code>."
+    :"Nom de dépôt conseillé : <code>data/"+echapper(nomFichier)+"</code>"+(fichierCharge?" (fichier actuellement chargé)":""));
   var et=document.getElementById("ed-etat");
   if(erreurs.length){et.className="ed-ko";et.textContent="⚠ "+erreurs.join(" ");}
-  else{et.className="ed-ok";et.textContent=modeCourant==="col"?"✓ JSON valide, prêt à déposer dans data/.":"✓ Ligne prête à coller dans presse.json.";}
+  else if(modeCourant==="col"&&exempleCol){et.className="ed-ko";et.textContent="Exemple grisé affiché : cliquez dans un champ pour l’effacer ou chargez les données existantes avant de télécharger.";}
+  else if(modeCourant==="pre"&&exemplePre){et.className="ed-ko";et.textContent="Exemple de presse affiché : cliquez dans un champ grisé pour l’effacer.";}
+  else if(modeCourant==="col"&&fichierCharge){et.className="ed-ok";et.textContent="✓ Modification de data/"+fichierCharge+" prête. Vérifiez le résultat avant de remplacer le fichier.";}
+  else if(modeCourant==="col"&&DONNEES[etat.nom]){et.className="ed-ko";et.textContent="⚠ Des données existantes n’ont pas été chargées. Le téléchargement demandera une confirmation.";}
+  else{et.className="ed-ok";et.textContent=modeCourant==="col"?"✓ Nouveau JSON valide, prêt à déposer dans data/.":"✓ Ligne prête à coller dans presse.json.";}
   window.__nomFichier=nomFichier;
 }
 
+/* ---------- copie, téléchargement, import ---------- */
 function edCopier(){
-  var t=document.getElementById("ed-sortie");t.select();
+  var t=document.getElementById("ed-sortie");if(!t.value)return;t.select();
   try{document.execCommand("copy");}catch(e){}
   if(navigator.clipboard)navigator.clipboard.writeText(t.value);
 }
 function edTelecharger(){
-  edMaj();
-  if(!document.getElementById("ed-sortie").value)return;
+  edMaj();var sortie=document.getElementById("ed-sortie");if(!sortie.value)return;
+  if(modeCourant==="col"){
+    if(exempleCol){alert("L’exemple est encore affiché. Cliquez dans un champ grisé pour l’effacer ou chargez les données existantes.");return;}
+    var nom=nomFichierCol(etat.nom);
+    if(DONNEES[etat.nom]&&fichierCharge!==nom){
+      if(!confirm("Des données existent déjà dans data/"+nom+" et n’ont pas été chargées. Le fichier téléchargé pourra les remplacer. Continuer ?"))return;
+    }else if(fichierCharge===nom&&formulaireModifie){
+      if(!confirm("Vous allez télécharger une version modifiée de data/"+nom+". Continuer ?"))return;
+    }
+  }
   var a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([document.getElementById("ed-sortie").value],{type:"application/json"}));
-  a.download=window.__nomFichier;
-  a.click();URL.revokeObjectURL(a.href);
+  a.href=URL.createObjectURL(new Blob([sortie.value],{type:"application/json"}));
+  a.download=window.__nomFichier;a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},0);
 }
 function edImporter(){
-  var txt=document.getElementById("ed-import").value;
-  if(!txt.trim())return;
-  try{var d=JSON.parse(txt);}catch(e){alert("JSON illisible : "+e.message);return;}
+  var txt=document.getElementById("ed-import").value;if(!txt.trim()){alert("Collez ou sélectionnez d’abord un JSON.");return;}
+  var d;try{d=JSON.parse(txt);}catch(e){alert("JSON illisible : "+e.message);return;}
   if(!d.nom||!Array.isArray(d.seances)){alert("Ce fichier ne ressemble pas à un fichier de collectivité (nom + seances attendus).");return;}
-  etat={nom:d.nom||"",type:d.type||"commune",epci:d.epci||"",mode:d.mode_publication||"",source:d.source||"",note:d.note||"",
-    seances:(d.seances||[]).map(function(s){return {date:s.date||"",themes:(s.themes||[]).slice(),url:s.url||""};}),
-    sujets:(d.sujets||[]).map(function(s){return {id:s.id||"",emoji:s.emoji||"📌",titre:s.titre||"",desc:s.desc||"",
-      events:(s.events||[]).map(function(e){return {date:e.date||"",text:e.text||"",url:e.url||"",org:e.org||""};})};})};
-  rendTout();edMaj();
+  if(!metaCollectivite(d.nom)){alert("Collectivité hors périmètre : "+d.nom+". Ajoutez-la d’abord à territoires.json.");return;}
+  if(formulaireModifie&&!confirm("Remplacer le formulaire actuel par ce JSON ?"))return;
+  if(edChargerDonnees(d))edOnglet("col");
+}
+function edImporterFichier(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){document.getElementById("ed-import").value=reader.result;edImporter();input.value="";};
+  reader.onerror=function(){alert("Impossible de lire ce fichier.");};
+  reader.readAsText(f,"UTF-8");
 }
 function edReinit(){
-  if(modeCourant==="col"){etat=edExempleCol();rendTout();edMaj();return;}
-  document.getElementById("p-date").value="2024-08-15";
-  document.getElementById("p-commune").value="Optevoz";
+  if(formulaireModifie&&!confirm("Remplacer le formulaire actuel par l’exemple ?"))return;
+  formulaireModifie=false;edNettoyerExemple();
+  if(modeCourant==="col"){
+    originalCol=null;fichierCharge="";exempleCol=true;exemplePre=false;etat=edExempleCol();rendTout();edMaj();return;
+  }
+  exemplePre=true;exempleCol=false;
+  document.getElementById("p-commune").value="Optevoz";edMajPresseSujets();
   document.getElementById("p-sujet").value="salle";
+  document.getElementById("p-date").value="2024-08-15";
   document.getElementById("p-source").value="Dauphiné Libéré (démo)";
   document.getElementById("p-titre").value="Exemple : la salle des fêtes inscrite au budget";
-  edMaj();
+  document.getElementById("p-url").value="";document.getElementById("p-note").value="Exemple grisé : cliquez dans un champ pour l’effacer.";
+  edMarquerExemple("panneau-pre");edMaj();
 }
 
-/* liste des communes pour le datalist presse */
-(function(){
-  var dl=document.getElementById("dl-communes");
-  dl.innerHTML=COMMUNES.map(function(c){return '<option value="'+echapper(c)+'">';}).join("");
-})();
+/* ---------- initialisation ---------- */
+function edInitialiserListes(){
+  var optionsCol='<option value="">Choisir une collectivité…</option>',optionsPre=optionsCol;
+  COLLECTIVITES.forEach(function(c){
+    var option='<option value="'+echapper(c.nom)+'">'+echapper(c.nom)+'</option>';
+    optionsCol+=option;optionsPre+=option;
+  });
+  document.getElementById("c-nom").innerHTML=optionsCol;
+  document.getElementById("p-commune").innerHTML=optionsPre;
+  document.getElementById("dl-themes").innerHTML=THEMES.map(function(t){return '<option value="'+echapper(t)+'"></option>';}).join("");
+}
+function edInstallationExemples(){
+  document.getElementById("panneau-col").addEventListener("click",function(e){
+    if(exempleCol&&e.target.matches("input:not([type=checkbox]),textarea")){e.preventDefault();edEffaceExempleCol();}
+  });
+  document.getElementById("panneau-pre").addEventListener("click",function(e){
+    if(exemplePre&&e.target.matches("input:not([type=checkbox]),textarea")){e.preventDefault();edEffaceExemplePre();}
+  });
+  document.addEventListener("input",function(e){
+    if(e.target.id==="c-nom")return;
+    var dansCol=e.target.closest&&e.target.closest("#panneau-col");
+    var dansPre=e.target.closest&&e.target.closest("#panneau-pre");
+    if(!dansCol&&!dansPre)return;
+    formulaireModifie=true;
+    if(exempleCol&&dansCol){exempleCol=false;edNettoyerExemple();}
+    if(exemplePre&&dansPre){exemplePre=false;edNettoyerExemple();}
+    edMaj();
+  });
+}
+edInitialiserListes();
 rendTout();
+edMajPresseSujets();
+edInstallationExemples();
 edMaj();
 </script>
 </body>

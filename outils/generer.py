@@ -593,10 +593,32 @@ def main():
                     f.write(page_sujet(t["nom"], d_interco, su, t["id"]))
     # Page unique : guide et éditeur JSON, avec redirections des anciennes URL.
     toutes = [c for t in territoires for c in t["communes"]] + [t["nom"] for t in territoires]
+    collectivites_editeur = []
+    donnees_editeur = {}
+    themes_editeur = set()
+    for t in territoires:
+        for c in t["communes"]:
+            collectivites_editeur.append({"nom": c, "type": "commune", "epci": t["id"], "fichier": slug(c) + ".json"})
+            if c in donnees:
+                donnees_editeur[c] = donnees[c]
+        collectivites_editeur.append({"nom": t["nom"], "type": "intercommunalité", "epci": t["id"], "fichier": t["id"] + ".json"})
+        if t["id"] in intercos_donnees:
+            donnees_editeur[t["nom"]] = intercos_donnees[t["id"]]
+    for d in donnees_editeur.values():
+        for se in d.get("seances", []):
+            themes_editeur.update(se.get("themes", []))
+
+    def js_json(valeur):
+        """JSON intégrable dans un script sans laisser fermer la balise."""
+        return json.dumps(valeur, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
     ed = open(os.path.join(RACINE, "outils", "editeur.html"), encoding="utf-8").read()
     ed = ed.replace("%%SELECTEUR%%", select_collectivites("", None))
     ed = ed.replace("%%COMMUNES%%", "".join(f'<option value="{c}">' for c in toutes))
     ed = ed.replace("%%COMMUNES_JS%%", ",".join(json.dumps(c, ensure_ascii=False) for c in toutes))
+    ed = ed.replace("%%COLLECTIVITES_JS%%", js_json(collectivites_editeur))
+    ed = ed.replace("%%DONNEES_JS%%", js_json(donnees_editeur))
+    ed = ed.replace("%%THEMES_JS%%", js_json(sorted(themes_editeur)))
     with open(os.path.join(SITE, "contribuer.html"), "w", encoding="utf-8") as f:
         f.write(ed)
     os.makedirs(os.path.join(SITE, "docs"), exist_ok=True)
