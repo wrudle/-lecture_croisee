@@ -1,45 +1,114 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-conjuguer · générateur du site statique.
+"""Génère le site statique depuis les JSON unifiés des collectivités.
 
-Usage : python3 outils/generer.py   (depuis la racine du dépôt)
-Lit data/*.json et produit docs/ (HTML + CSS + un peu de JS, aucune dépendance).
-
-Pour ajouter un compte rendu :
-  1. déposer le PDF dans docs/pdf/<commune>/YYYY-MM-DD.pdf ;
-  2. ajouter la séance et ses sujets dans data/<commune>.json ;
-  3. relancer ce script : tout le site se régénère (les documents archivés ne sont PAS effacés).
+Usage : py outils/generer.py depuis la racine du dépôt.
+Chaque data/<collectivité>.json contient ses métadonnées, ses sujets et ses
+documents. Les fichiers dans docs/pdf et docs/presse sont toujours préservés.
 """
-import glob, json, os, re, shutil, unicodedata
+import json
+import os
+import re
+import shutil
+import unicodedata
 from collections import defaultdict
+from urllib.parse import quote
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(RACINE, "data")
-SITE = os.path.join(RACINE, "docs")  # GitHub Pages publie nativement le dossier /docs
+SITE = os.path.join(RACINE, "docs")
+OUTILS = os.path.join(RACINE, "outils")
+OFFICIEL = "comptes_rendus_officiels"
+AUTRE = "presse_et_autres_sources"
+CATEGORIES = {OFFICIEL, AUTRE}
+NATURES = {
+    "pdf": "PDF",
+    "page_web": "Page web",
+    "article_presse": "Article de presse",
+    "interview_audio": "Interview audio",
+    "image": "Image",
+    "video": "Vidéo",
+    "autre": "Autre",
+}
+
 
 def slug(txt):
     t = unicodedata.normalize("NFKD", txt).encode("ascii", "ignore").decode()
     t = re.sub(r"[^a-zA-Z0-9]+", "-", t).strip("-").lower()
     return t
 
+
 def fmt(d):
     y, m, j = d.split("-")
     return f"{j}/{m}/{y}"
+
+
+def pluriel(n, singulier, pluriel_=None):
+    return singulier if n <= 1 else (pluriel_ or singulier + "s")
+
 
 def charger(nom):
     with open(os.path.join(DATA, nom + ".json"), encoding="utf-8") as f:
         return json.load(f)
 
+
+def lire_text(nom):
+    with open(os.path.join(OUTILS, nom), encoding="utf-8") as f:
+        return f.read()
+
+
+def est_officiel(doc):
+    return doc.get("categorie") == OFFICIEL
+
+
+def seances_de(d):
+    return [
+        doc for doc in d.get("documents", [])
+        if est_officiel(doc) and doc.get("afficher_dans_seances", True)
+    ]
+
+
+def occurrences_pour_sujet(d, sujet_id):
+    trouvees = []
+    for doc in d.get("documents", []):
+        for occ in doc.get("occurrences", []):
+            if occ.get("sujet") == sujet_id:
+                trouvees.append((doc, occ))
+    return trouvees
+
+
+def date_occurrence(doc):
+    return doc.get("date_evenement") or doc.get("date", "")
+
+
+def valider_collection(nom, d):
+    if d.get("version") != 2 or not isinstance(d.get("documents"), list) or not isinstance(d.get("sujets"), list):
+        raise ValueError(f"{nom} : modèle unifié version 2 attendu (sujets + documents).")
+    ids = {sujet.get("id") for sujet in d["sujets"]}
+    ids_documents = set()
+    for doc in d["documents"]:
+        if doc.get("categorie") not in CATEGORIES:
+            raise ValueError(f"{nom} : catégorie inconnue pour {doc.get('id', '?')}.")
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", doc.get("date", "")):
+            raise ValueError(f"{nom} : date invalide pour {doc.get('id', '?')}.")
+        if doc.get("id") in ids_documents:
+            raise ValueError(f"{nom} : identifiant de document dupliqué {doc.get('id')}.")
+        ids_documents.add(doc.get("id"))
+        for occ in doc.get("occurrences", []):
+            if occ.get("sujet") not in ids:
+                raise ValueError(
+                    f"{nom} : sujet inconnu « {occ.get('sujet')} » dans {doc.get('id', '?')}."
+                )
+
+
 territoires = charger("territoires")["territoires"]
-presse = charger("presse")["articles"]
 try:
     config = charger("config")
 except FileNotFoundError:
     config = {"repo": ""}
 REPO = config.get("repo", "")
 
-# ---- communes disponibles ----
+# Collectivités documentées.
 donnees = {}
 for t in territoires:
     for c in t["communes"]:
@@ -47,6 +116,7 @@ for t in territoires:
         if os.path.exists(p):
             with open(p, encoding="utf-8") as f:
                 donnees[c] = json.load(f)
+            valider_collection(c, donnees[c])
 
 intercos_donnees = {}
 for t in territoires:
@@ -54,43 +124,60 @@ for t in territoires:
     if os.path.exists(p):
         with open(p, encoding="utf-8") as f:
             intercos_donnees[t["id"]] = json.load(f)
+        valider_collection(t["nom"], intercos_donnees[t["id"]])
+
+CLES = [slug(c) for t in territoires for c in t["communes"]] + [t["id"] for t in territoires]
 
 
-def pdfs_dossier(dossier):
-    """PDF stockés dans un dossier de collectivité : {date: [fichiers]}."""
-    rep = os.path.join(SITE, "pdf", dossier)
+def fichiers_dossier(dossier, cle):
+    """Fichiers locaux indexés par leur date initiale AAAA-MM-JJ."""
+    rep = os.path.join(SITE, dossier, cle)
     out = defaultdict(list)
     if os.path.isdir(rep):
-        for f in sorted(os.listdir(rep)):
-            m = re.match(r"(\d{4}-\d{2}-\d{2})", f)
+        for nom in sorted(os.listdir(rep)):
+            chemin = os.path.join(rep, nom)
+            if not os.path.isfile(chemin) or nom.startswith(".") or nom == "LISEZ-MOI.txt":
+                continue
+            m = re.match(r"(\d{4}-\d{2}-\d{2})", nom)
             if m:
-                out[m.group(1)].append(f)
+                out[m.group(1)].append(nom)
     return out
 
 
-PDFS = {slug(c): pdfs_dossier(slug(c)) for c in donnees}
-for t in territoires:
-    PDFS[t["id"]] = pdfs_dossier(t["id"])
+PDFS = {cle: fichiers_dossier("pdf", cle) for cle in CLES}
+AUTRES_FICHIERS = {cle: fichiers_dossier("presse", cle) for cle in CLES}
 
 
-# ---- gabarits ----
+def nombre_fichiers(index):
+    return sum(len(fichiers) for dates in index.values() for fichiers in dates.values())
+
+
+# ---- gabarits communs ----
 
 def select_collectivites(chemin, courante):
     groupes = []
     intercos_opt = []
     for t in territoires:
         sel_i = " selected" if t["nom"] == courante else ""
-        intercos_opt.append(f'<option value="{chemin}interco/{t["id"]}/"{sel_i}>{t["nom"]} · conseil communautaire</option>')
+        intercos_opt.append(
+            f'<option value="{chemin}interco/{t["id"]}/"{sel_i}>'
+            f'{t["nom"]} · conseil communautaire</option>'
+        )
     groupes.append('<optgroup label="Intercommunalités">' + " ".join(intercos_opt) + "</optgroup>")
     for t in territoires:
         options = []
         for c in t["communes"]:
             sel = " selected" if c == courante else ""
             options.append(f'<option value="{chemin}commune/{slug(c)}/"{sel}>{c}</option>')
-        groupes.append(f'<optgroup label="{t["nom"]} ({t["nb_communes"]} communes)">{" ".join(options)}</optgroup>')
-    return ("""<div class="selecteur"><label for="sel">Collectivité :</label>
-<select id="sel" onchange="if(this.value)location.href=this.value">
-""" + "\n".join(groupes) + """</select></div>""")
+        groupes.append(
+            f'<optgroup label="{t["nom"]} ({t["nb_communes"]} communes)">{" ".join(options)}</optgroup>'
+        )
+    return (
+        '<div class="selecteur"><label for="sel">Collectivité :</label>\n'
+        '<select id="sel" onchange="if(this.value)location.href=this.value">\n'
+        + "\n".join(groupes) + "\n</select></div>"
+    )
+
 
 def entete(titre, chemin="", courante=None):
     territories_current = ' aria-current="page"' if titre == "Territoires" else ""
@@ -127,114 +214,54 @@ def pied(chemin=""):
 <div class="wrap footer-grid">
 <div><h2>conjuguer</h2><p>Lire les conseils municipaux et communautaires du Nord-Isère par sujet, à travers le temps.</p></div>
 <div><h2>Collectivités</h2><p>53 communes et 2 intercommunalités, chacune avec son propre espace de publication.</p></div>
-<div><h2>Ressources</h2><p><a href="{chemin}contribuer.html">Contribuer</a><br><a href="{chemin}contribuer.html#editeur">Éditeur JSON</a></p></div>
+<div><h2>Ressources</h2><p><a href="{chemin}contribuer.html">Contribuer</a><br><a href="{chemin}contribuer.html#editeur">Formulaire unique</a></p></div>
 </div>
 <div class="wrap footer-bottom"><span>Site statique, données versionnées dans le dépôt Git.</span><span>Pas de note, pas de classement des communes.</span></div>
 </footer>
 </body></html>"""
 
 
-def lien_pdf(nom, date, chemin, cle=None, masquer_absent=False):
-    """Liens vers les PDF d'une séance, avec un dossier stable pour chaque entité."""
-    cle = cle or slug(nom)
-    fichiers = PDFS.get(cle, {}).get(date, [])
-    if not fichiers:
-        if masquer_absent:
-            return ""
-        return '<span class="pdf-absent" title="PDF à déposer ou lien source à compléter">PDF à venir</span>'
+def liens_fichiers(doc, cle, chemin, url_occurrence=None):
+    """Construit les liens locaux et en ligne d'un document unifié."""
+    officiel = est_officiel(doc)
+    dossier = "pdf" if officiel else "presse"
+    index = PDFS if officiel else AUTRES_FICHIERS
+    fichiers = doc.get("fichiers") or index.get(cle, {}).get(doc.get("date", ""), [])
+    if isinstance(fichiers, str):
+        fichiers = [fichiers]
     out = []
-    for f in fichiers:
-        etiquette = "PDF ↗" if len(fichiers) == 1 else ("PDF a ↗" if "a.pdf" in f.lower() else "PDF b ↗")
-        out.append(f'<a class="pdf" href="{chemin}pdf/{cle}/{f}" target="_blank" rel="noopener">{etiquette}</a>')
+    total = len(fichiers)
+    for i, nom in enumerate(fichiers, 1):
+        ext = nom.rsplit(".", 1)[-1].lower() if "." in nom else ""
+        etiquette = {
+            "pdf": "PDF", "jpg": "Image", "jpeg": "Image", "png": "Image",
+            "mp3": "Audio", "wav": "Audio", "ogg": "Audio", "mp4": "Vidéo",
+        }.get(ext, ext.upper() or "Fichier")
+        if total > 1:
+            # Conserver la détection insensible à la casse des suffixes a/b.
+            if "a.pdf" in nom.lower():
+                etiquette += " a"
+            elif "b.pdf" in nom.lower():
+                etiquette += " b"
+            else:
+                etiquette += f" {i}"
+        href = f"{chemin}{dossier}/{cle}/{quote(nom)}"
+        out.append(
+            f'<a class="pdf" href="{href}" target="_blank" rel="noopener" '
+            f'title="{nom}">{etiquette} ↗</a>'
+        )
+    url = url_occurrence or doc.get("url", "")
+    if url:
+        label = "source ↗" if officiel else "lire en ligne ↗"
+        out.append(f'<a class="pdf" href="{url}" target="_blank" rel="noopener">{label}</a>')
+    if not out:
+        texte = "PDF à venir" if officiel else "Source à venir"
+        return f'<span class="pdf-absent">{texte}</span>'
     return " ".join(out)
 
 
-FORM_PRESSE_JS = """
-function cjson(){
-  var d=document.getElementById('p-date').value;
-  var s=document.getElementById('p-source').value;
-  var t=document.getElementById('p-titre').value;
-  var u=document.getElementById('p-url').value;
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(d)||!t){alert('Date (AAAA-MM-JJ) et titre sont obligatoires.');return;}
-  var ligne={commune:COMMUNE,sujet:SUJET_ID,date:d,source:s||'Source à préciser',titre:t,url:u||'',note:'Article ajouté depuis le site.'};
-  document.getElementById('p-sortie').value='    '+JSON.stringify(ligne)+',';
-  document.getElementById('p-sortie').style.display='block';
-  document.getElementById('p-copier').style.display='inline-block';
-  document.getElementById('p-gh').style.display='inline-block';
-}
-function ccopier(){
-  var el=document.getElementById('p-sortie');el.select();document.execCommand('copy');
-  document.getElementById('p-copier').textContent='Copié ✓';
-}
-"""
-
-def bloc_presse(commune, sujet_id):
-    gh = (f'<a id="p-gh" style="display:none" class="btn" href="https://github.com/{REPO}/edit/main/data/presse.json" '
-          f'target="_blank" rel="noopener">✎ Coller dans presse.json sur GitHub</a>') if REPO else ""
-    return f"""
-<h2>📰 Ajouter un article de presse à ce sujet</h2>
-<p class="petit">Remplissez les champs : la ligne de données prêt-à-coller est générée, à copier dans
-<code>data/presse.json</code> (section <code>articles</code>), puis relancez <code>outils/generer.py</code> :
-l'article se rangera automatiquement dans la frise, à sa date. Le PDF ou l'URL de l'article sert de source.</p>
-<div class="formulaire">
-<input type="date" id="p-date" placeholder="Date de l'article">
-<input type="text" id="p-source" placeholder="Source (Dauphiné Libéré, France Bleu…)">
-<input type="text" id="p-titre" placeholder="Titre de l'article">
-<input type="text" id="p-url" placeholder="URL de l'article (optionnel)">
-<button class="btn" onclick="cjson()">Générer la ligne</button>
-<button id="p-copier" class="btn" style="display:none" onclick="ccopier()">Copier</button>
-{gh}
-</div>
-<textarea id="p-sortie" rows="2" style="display:none" readonly></textarea>
-<script>
-var COMMUNE={json.dumps(commune, ensure_ascii=False)};
-var SUJET_ID={json.dumps(sujet_id)};
-{FORM_PRESSE_JS}
-</script>"""
-
-def blocs_seances(nom, d, pdf_cle=None):
-    seances = sorted(d.get("seances", []), key=lambda x: x["date"], reverse=True)
-    if not seances:
-        return '<div class="notice">Aucune séance collectée pour le moment.</div>'
-    par_annee = defaultdict(list)
-    for se in seances:
-        par_annee[se["date"][:4]].append(se)
-    blocs = []
-    for annee, liste in sorted(par_annee.items(), reverse=True):
-        lignes = []
-        for se in liste:
-            themes = " ".join(f'<span class="etiquette">{t}</span>' for t in se.get("themes", []))
-            pdf = lien_pdf(nom, se["date"], "../../", pdf_cle, bool(se.get("url")))
-            source = f'<a class="pdf" href="{se["url"]}" target="_blank" rel="noopener">source ↗</a>' if se.get("url") else ""
-            lignes.append(f'<li><span class="date">{fmt(se["date"])}</span>{source}{pdf}<div class="themes">{themes}</div></li>')
-        blocs.append(f"<h3>{annee} · {len(liste)} séance{'s' if len(liste) > 1 else ''}</h3><ul class='seances'>{''.join(lignes)}</ul>")
-    return "".join(blocs)
-
-
-def cartes_sujets(nom, d):
-    sujets = []
-    for su in d.get("sujets", []):
-        events = su.get("events", [])
-        n_delib = len(events)
-        n_presse = sum(1 for p in presse if p.get("commune") == nom and p.get("sujet") == su["id"])
-        interco = " interco" if any(e.get("org") for e in events) else ""
-        sujets.append(f"""<li>
-<a class="carte-sujet{interco}" href="sujet-{su['id']}.html">
-<div class="ligne1"><span class="emoji">{su['emoji']}</span><span class="titre">{su['titre']}</span>
-<span class="badge">{n_delib} délib. · {n_presse} article{'s' if n_presse > 1 else ''}</span></div>
-<p>{su.get('desc', '')}</p>
-</a></li>""")
-    if not sujets:
-        return '<div class="notice">Aucun sujet collecté pour le moment.</div>'
-    return '<ul class="liste-sujets">' + "".join(sujets) + '</ul>'
-
-
-def nombre_pdf(cle):
-    return sum(len(v) for v in PDFS.get(cle, {}).values())
-
-
 def page_head(eyebrow, titre, intro, tags, retour_href, retour_label):
-    tags_html = "".join(f'<li>{tag}</li>' for tag in tags)
+    tags_html = "".join(f"<li>{tag}</li>" for tag in tags)
     return f"""<section class="page-head"><div class="wrap">
 <p class="retour"><a href="{retour_href}">← {retour_label}</a></p>
 <p class="eyebrow">{eyebrow}</p>
@@ -244,122 +271,214 @@ def page_head(eyebrow, titre, intro, tags, retour_href, retour_label):
 </div></section>"""
 
 
+def bloc_contribution():
+    return """<section class="card formulaire-presse"><p class="eyebrow">Formulaire unique</p>
+<h2>Ajouter un document ou créer un sujet</h2>
+<p class="petit">Le formulaire Contribuer enregistre les comptes rendus officiels, les articles,
+les interviews, les images et les autres sources dans le même fichier de collectivité.</p>
+<p><a class="btn" href="../../contribuer.html#editeur">Ouvrir le formulaire unique</a></p></section>"""
+
+
 # ---- pages ----
 
 def page_accueil():
-    """Page d'accueil versionnée, reprise de la maquette validée."""
-    with open(os.path.join(RACINE, "outils", "accueil.html"), encoding="utf-8") as f:
-        return f.read()
+    return lire_text("accueil.html")
 
 
 def page_territoires():
-    """Annuaire des communes et accès aux espaces propres aux intercommunalités."""
     sections = []
     for t in territoires:
         items = []
         for c in t["communes"]:
             s = slug(c)
             if c in donnees:
-                n = len(donnees[c].get("seances", []))
-                items.append(f'<li class="ok"><a href="commune/{s}/">{c}</a><span class="badge">{n} séance{"s" if n > 1 else ""}</span></li>')
+                n = len(seances_de(donnees[c]))
+                items.append(
+                    f'<li class="ok"><a href="commune/{s}/">{c}</a>'
+                    f'<span class="badge">{n} {pluriel(n, "compte rendu")}</span></li>'
+                )
             else:
                 items.append(f'<li><a href="commune/{s}/">{c}</a><span class="badge gris">à alimenter</span></li>')
         sections.append(f"""<section class="card territoire-card">
 <div class="section-heading"><div><p class="eyebrow">Intercommunalité</p><h2><a href="interco/{t['id']}/">{t['nom']}</a></h2>
-<p>Un espace propre au conseil communautaire, avec ses séances et ses sujets, distinct des pages communales.</p></div>
+<p>Un espace propre au conseil communautaire, avec ses séances et ses sujets, distinct des pages de ses communes membres.</p></div>
 <a class="button button-secondary" href="interco/{t['id']}/">Ouvrir l'espace</a></div>
 <details class="membres"><summary>Voir les {t['nb_communes']} communes membres</summary>
 <ul class="liste-communes">{''.join(items)}</ul></details>
 </section>""")
-    head = page_head("Annuaire du territoire", "Les collectivités", "Retrouvez chaque commune et ouvrez les espaces autonomes des deux conseils communautaires.", ["53 communes", "2 intercommunalités"], "index.html", "Accueil")
+    head = page_head(
+        "Annuaire du territoire", "Les collectivités",
+        "Retrouvez chaque commune et ouvrez les espaces autonomes des deux conseils communautaires.",
+        ["53 communes", "2 intercommunalités"], "index.html", "Accueil"
+    )
     return entete("Territoires") + f"""<main id="contenu">{head}
 <div class="wrap section"><div class="article-list">{''.join(sections)}</div></div>
 </main>""" + pied()
 
 
+def blocs_seances(nom, d, pdf_cle=None):
+    cle = pdf_cle or slug(nom)
+    documents = sorted(seances_de(d), key=lambda doc: doc["date"], reverse=True)
+    if not documents:
+        return '<div class="notice">Aucun compte rendu officiel collecté pour le moment.</div>'
+    par_annee = defaultdict(list)
+    for doc in documents:
+        par_annee[doc["date"][:4]].append(doc)
+    blocs = []
+    for annee, liste in sorted(par_annee.items(), reverse=True):
+        lignes = []
+        for doc in liste:
+            themes = " ".join(f'<span class="etiquette">{t}</span>' for t in doc.get("themes", []))
+            liens = liens_fichiers(doc, cle, "../../")
+            titre = doc.get("titre") or f"Séance du {fmt(doc['date'])}"
+            note = f'<p class="petit">{doc["note"]}</p>' if doc.get("note") else ""
+            lignes.append(
+                f'<li><span class="date">{fmt(doc["date"])}</span>'
+                f'<div class="pdf-zone">{liens}</div>'
+                f'<p class="fort titre-seance">{titre}</p>{note}'
+                f'<div class="themes">{themes}</div></li>'
+            )
+        blocs.append(
+            f"<h3>{annee} · {len(liste)} {pluriel(len(liste), 'compte rendu')}</h3>"
+            f"<ul class='seances'>{''.join(lignes)}</ul>"
+        )
+    return "".join(blocs)
+
+
+def cartes_sujets(nom, d):
+    sujets = []
+    for su in d.get("sujets", []):
+        occurrences = occurrences_pour_sujet(d, su["id"])
+        n_off = sum(1 for doc, _ in occurrences if est_officiel(doc))
+        n_autre = len(occurrences) - n_off
+        interco = " interco" if any(occ.get("org") for _, occ in occurrences) else ""
+        badge = (
+            f'{n_off} {pluriel(n_off, "compte rendu")} · '
+            f'{n_autre} {pluriel(n_autre, "autre source")}'
+        )
+        sujets.append(f"""<li>
+<a class="carte-sujet{interco}" href="sujet-{su['id']}.html">
+<div class="ligne1"><span class="emoji">{su['emoji']}</span><span class="titre">{su['titre']}</span>
+<span class="badge">{badge}</span></div>
+<p>{su.get('desc', '')}</p>
+</a></li>""")
+    if not sujets:
+        return '<div class="notice">Aucun sujet collecté pour le moment.</div>'
+    return '<ul class="liste-sujets">' + "".join(sujets) + "</ul>"
+
+
 def page_commune(nom, d):
     s = slug(nom)
-    seances = d.get("seances", [])
+    documents = d.get("documents", [])
+    seances = seances_de(d)
     sujets = d.get("sujets", [])
+    n_autres = sum(1 for doc in documents if not est_officiel(doc))
     t = next((x for x in territoires if x["id"] == d.get("epci")), None)
     epci_nom = t["nom"] if t else "Territoire"
-    themes = sorted({theme for se in seances for theme in se.get("themes", [])})
+    themes = sorted({theme for doc in seances for theme in doc.get("themes", [])})
+    n_pdf = nombre_fichiers({s: PDFS.get(s, {})})
     head = page_head(
         f"Commune · {epci_nom}", nom,
         f"{d.get('mode_publication', 'Publication municipale')} · Source : {d.get('source', 'à préciser')}",
-        [f"{len(seances)} séance{'s' if len(seances) > 1 else ''}", f"{len(sujets)} sujet{'s' if len(sujets) > 1 else ''}", f"{nombre_pdf(s)} PDF archivé{'s' if nombre_pdf(s) > 1 else ''}"],
-        "../../territoires.html", "Tous les territoires")
+        [
+            f"{len(seances)} {pluriel(len(seances), 'compte rendu officiel')}",
+            f"{n_autres} {pluriel(n_autres, 'autre source')}",
+            f"{len(sujets)} {pluriel(len(sujets), 'sujet')}",
+            f"{n_pdf} PDF archivé{'s' if n_pdf > 1 else ''}",
+        ],
+        "../../territoires.html", "Tous les territoires"
+    )
     note = f'<div class="notice">{d["note"]}</div>' if d.get("note") else ""
     themes_html = f'<p class="petit themes-list"><strong>Thèmes rencontrés :</strong> {", ".join(themes)}</p>' if themes else ""
     return entete(nom, "../../", nom) + f"""<main id="contenu">{head}
 <div class="wrap section">{note}<div class="grid-2">
-<section class="card" id="comptes-rendus"><p class="eyebrow">Archives</p><h2>Les comptes rendus</h2>
-<p class="petit">Les dates sont corrigibles dans <code>data/{s}.json</code>.</p>{blocs_seances(nom, d)}</section>
+<section class="card" id="comptes-rendus"><p class="eyebrow">Archives officielles</p><h2>Les comptes rendus</h2>
+<p class="petit">Les dates et les rattachements sont modifiables dans <code>data/{s}.json</code> via le formulaire unique.</p>{blocs_seances(nom, d)}</section>
 <section class="card" id="sujets"><p class="eyebrow">Lecture transversale</p><h2>Les sujets, à travers le temps</h2>
 {cartes_sujets(nom, d)}{themes_html}</section>
 </div></div></main>""" + pied("../../")
 
 
 def page_sujet(nom, d, su, pdf_cle=None):
-    events = [{"kind": "delib", **e} for e in su.get("events", [])]
-    for p in presse:
-        if p.get("commune") == nom and p.get("sujet") == su["id"]:
-            events.append({"kind": "presse", **p})
-    events.sort(key=lambda e: e["date"])
+    cle = pdf_cle or slug(nom)
+    occurrences = occurrences_pour_sujet(d, su["id"])
+    occurrences.sort(key=lambda couple: (date_occurrence(couple[0]), couple[0].get("date", "")))
     items = []
-    for e in events:
-        if e["kind"] == "presse":
-            lien = f'<a href="{e["url"]}" target="_blank" rel="noopener">lire ↗</a>' if e.get("url") else ""
-            items.append(f"""<li class="presse"><div class="carte-eve amber">
-<div class="ligne1"><span class="date">{fmt(e['date'])}</span><span class="tag amber">presse · {e['source']}</span></div>
-<p class="fort">{e['titre']}</p><p class="petit">{e.get('note', '')}</p><p>{lien}</p>
+    for doc, occ in occurrences:
+        officiel = est_officiel(doc)
+        date_affichee = date_occurrence(doc)
+        nature = NATURES.get(doc.get("nature"), NATURES["autre"])
+        liens = liens_fichiers(doc, cle, "../../", occ.get("url"))
+        precision_date = ""
+        if doc.get("date_evenement") and doc["date_evenement"] != doc.get("date"):
+            precision_date = f'<span class="petit"> · document du {fmt(doc["date"])}</span>'
+        if officiel:
+            org = f'<span class="tag bleu">{occ["org"]}</span>' if occ.get("org") else ""
+            texte = occ.get("texte") or doc.get("titre", "")
+            note = f'<p class="petit">{doc["note"]}</p>' if doc.get("note") else ""
+            items.append(f"""<li><div class="carte-eve">
+<div class="ligne1"><span class="date">{fmt(date_affichee)}</span>{org}<span class="tag bleu">compte rendu officiel · {nature}</span>{precision_date}<span class="pdf-zone">{liens}</span></div>
+<p>{texte}</p>{note}
 </div></li>""")
         else:
-            org = f'<span class="tag bleu">{e["org"]}</span>' if e.get("org") else ""
-            pdf = lien_pdf(nom, e["date"], "../../", pdf_cle, bool(e.get("url")))
-            ext = f'<a href="{e["url"]}" target="_blank" rel="noopener">source ↗</a>' if e.get("url") else ""
-            items.append(f"""<li><div class="carte-eve">
-<div class="ligne1"><span class="date">{fmt(e['date'])}</span>{org}<span class="petit">{'délibération' if e.get('org') else 'séance du conseil'}</span><span class="pdf-zone">{ext} {pdf}</span></div>
-<p>{e['text']}</p>
+            source = f' · {doc["source"]}' if doc.get("source") else ""
+            texte = f'<p class="petit">{occ["texte"]}</p>' if occ.get("texte") else ""
+            note = f'<p class="petit">{doc["note"]}</p>' if doc.get("note") else ""
+            items.append(f"""<li class="presse"><div class="carte-eve amber">
+<div class="ligne1"><span class="date">{fmt(date_affichee)}</span><span class="tag amber">presse et autres sources · {nature}{source}</span>{precision_date}</div>
+<p class="fort">{doc.get('titre', '')}</p>{texte}{note}<p>{liens}</p>
 </div></li>""")
-    n_delib = sum(1 for e in events if e["kind"] == "delib")
-    n_pres = len(events) - n_delib
-    dates = [e["date"] for e in events]
+    n_off = sum(1 for doc, _ in occurrences if est_officiel(doc))
+    n_autre = len(occurrences) - n_off
+    dates = [date_occurrence(doc) for doc, _ in occurrences]
     periode = f"{dates[0][:4]} → {dates[-1][:4]}" if dates else "à alimenter"
     head = page_head(
         f"Sujet · {nom}", f"{su['emoji']} {su['titre']}", su.get("desc", ""),
-        [f"{n_delib} délibération{'s' if n_delib > 1 else ''}", f"{n_pres} article{'s' if n_pres > 1 else ''}", periode],
-        "index.html", f"Retour à {nom}")
-    frise = '<ol class="frise">' + "".join(items) + '</ol>' if items else '<div class="notice">Aucun événement daté pour ce sujet.</div>'
+        [
+            f"{n_off} {pluriel(n_off, 'compte rendu')}",
+            f"{n_autre} {pluriel(n_autre, 'autre source')}",
+            periode,
+        ],
+        "index.html", f"Retour à {nom}"
+    )
+    frise = '<ol class="frise">' + "".join(items) + "</ol>" if items else '<div class="notice">Aucun événement daté pour ce sujet.</div>'
     return entete(f"{su['titre']} · {nom}", "../../", nom) + f"""<main id="contenu">{head}
 <div class="wrap section narrow"><section class="card"><p class="eyebrow">Frise chronologique</p><h2>Les occurrences du sujet</h2>{frise}</section>
-<section class="card formulaire-presse">{bloc_presse(nom, su['id'])}</section>
+{bloc_contribution()}
 </div></main>""" + pied("../../")
 
 
 def page_interco(t):
-    """Page autonome d'une intercommunalité, alimentée par data/<id>.json."""
     nom = t["nom"]
-    d = intercos_donnees.get(t["id"], {"seances": [], "sujets": []})
-    seances = d.get("seances", [])
+    d = intercos_donnees.get(t["id"], {"version": 2, "seances": [], "sujets": [], "documents": []})
+    documents = d.get("documents", [])
+    seances = seances_de(d)
     sujets = d.get("sujets", [])
+    n_autres = sum(1 for doc in documents if not est_officiel(doc))
     head = page_head(
         "Intercommunalité · conseil communautaire", nom,
         "Les délibérations communautaires sont suivies ici comme une collectivité à part entière, distincte des pages de ses communes membres.",
-        [f"{t['nb_communes']} communes membres", f"{len(seances)} séance{'s' if len(seances) > 1 else ''} communautaire{'s' if len(seances) > 1 else ''}", f"{len(sujets)} sujet{'s' if len(sujets) > 1 else ''}", f"{nombre_pdf(t['id'])} PDF"],
-        "../../territoires.html", "Tous les territoires")
+        [
+            f"{t['nb_communes']} communes membres",
+            f"{len(seances)} {pluriel(len(seances), 'compte rendu officiel')}",
+            f"{n_autres} {pluriel(n_autres, 'autre source')}",
+            f"{len(sujets)} {pluriel(len(sujets), 'sujet')}",
+        ],
+        "../../territoires.html", "Tous les territoires"
+    )
     notice = ""
-    if not seances and not sujets:
-        notice = f"""<div class="notice"><strong>Espace à alimenter.</strong> Ajoutez les données propres au conseil communautaire dans <code>data/{t['id']}.json</code> et les PDF dans <code>docs/pdf/{t['id']}/</code>. <a href="../../contribuer.html#guide">Voir le guide</a>.</div>"""
+    if not documents and not sujets:
+        notice = f"""<div class="notice"><strong>Espace à alimenter.</strong> Utilisez le <a href="../../contribuer.html#editeur">formulaire unique</a> pour créer les sujets et les documents de <code>data/{t['id']}.json</code>.</div>"""
     elif d.get("note"):
         notice = f'<div class="notice">{d["note"]}</div>'
     membres = "".join(
         f'<li class="{"ok" if c in donnees else ""}"><a href="../../commune/{slug(c)}/">{c}</a><span class="badge{"" if c in donnees else " gris"}">{"documentée" if c in donnees else "à alimenter"}</span></li>'
-        for c in t["communes"])
+        for c in t["communes"]
+    )
     return entete(nom, "../../", nom) + f"""<main id="contenu">{head}
 <div class="wrap section">{notice}<div class="grid-2">
 <section class="card" id="conseil"><p class="eyebrow">Conseil communautaire</p><h2>Les comptes rendus communautaires</h2>
-<p class="petit">Données propres à l'intercommunalité : <code>data/{t['id']}.json</code>.</p>{blocs_seances(nom, d, t['id'])}</section>
+<p class="petit">Données unifiées : <code>data/{t['id']}.json</code>.</p>{blocs_seances(nom, d, t['id'])}</section>
 <section class="card" id="sujets"><p class="eyebrow">Sujets de territoire</p><h2>Les fils du conseil communautaire</h2>{cartes_sujets(nom, d)}</section>
 </div>
 <section class="card membres-card" id="membres"><div class="section-heading"><div><p class="eyebrow">Second niveau de lecture</p><h2>Les communes membres</h2><p>Les pages communales restent accessibles séparément.</p></div></div>
@@ -372,105 +491,33 @@ def page_commune_vide(nom, epci_id):
     s = slug(nom)
     head = page_head(
         f"Commune · {t['nom']}", nom,
-        "Cette page est prête à accueillir les comptes rendus et les sujets de la commune.",
-        ["À alimenter", t["nom"]], "../../territoires.html", "Tous les territoires")
+        "Cette page est prête à accueillir les comptes rendus, les articles et les autres sources de la commune.",
+        ["À alimenter", t["nom"]], "../../territoires.html", "Tous les territoires"
+    )
     return entete(nom, "../../", nom) + f"""<main id="contenu">{head}
 <div class="wrap section"><div class="grid-2">
-<section class="card"><p class="eyebrow">Archives</p><h2>Aucun compte rendu collecté</h2><p>Les séances et les sujets apparaîtront ici après ajout des données validées.</p>
+<section class="card" id="comptes-rendus"><p class="eyebrow">Archives</p><h2>Aucun document collecté</h2><p>Les documents et les sujets apparaîtront ici après validation dans le formulaire unique.</p>
 <p><a class="text-link" href="../../interco/{epci_id}/">Ouvrir l'espace de {t['nom']}</a></p></section>
-<section class="card"><p class="eyebrow">Pour commencer</p><h2>Alimenter cette commune</h2><ol class="steps">
-<li><strong>Déposer les PDF</strong><span class="muted">Dans <code>docs/pdf/{s}/</code>.</span></li>
-<li><strong>Créer les données</strong><span class="muted">Dans <code>data/{s}.json</code>, sur le modèle des communes déjà documentées.</span></li>
-<li><strong>Régénérer</strong><span class="muted">Lancer <code>py outils\\generer.py</code> depuis la racine du dépôt.</span></li>
-</ol><p><a class="button button-secondary" href="../../contribuer.html#guide">Lire le guide</a></p></section>
+<section class="card" id="sujets"><p class="eyebrow">Pour commencer</p><h2>Alimenter cette commune</h2><ol class="steps">
+<li><strong>Déposer le fichier</strong><span class="muted">Dans <code>docs/pdf/{s}/</code> pour un compte rendu officiel, ou <code>docs/presse/{s}/</code> pour une autre source.</span></li>
+<li><strong>Remplir le formulaire unique</strong><span class="muted">Choisir la collectivité, la catégorie, la nature et les sujets. Un nouveau sujet peut être créé sur place.</span></li>
+<li><strong>Remplacer le JSON puis régénérer</strong><span class="muted">Déposer le fichier produit dans <code>data/</code>, puis lancer <code>py outils\\generer.py</code>.</span></li>
+</ol><p><a class="button button-secondary" href="../../contribuer.html#editeur">Ouvrir le formulaire</a></p></section>
 </div></div></main>""" + pied("../../")
 
 
 def style_accueil():
-    with open(os.path.join(RACINE, "outils", "accueil.html"), encoding="utf-8") as f:
-        html = f.read()
+    html = lire_text("accueil.html")
     match = re.search(r"<style>(.*?)</style>", html, re.S)
     if not match:
         raise ValueError("Style introuvable dans outils/accueil.html")
     return match.group(1)
 
 
-CSS = style_accueil() + r"""
-/* Composants des pages de données, alignés sur la page d'accueil. */
-.selecteur-bar{display:flex;justify-content:flex-end;padding-block:.6rem;border-top:1px solid var(--ligne)}
-.selecteur{display:flex;align-items:center;gap:.6rem;max-width:100%}
-.selecteur label{color:var(--encre-douce);font-size:.8rem;font-weight:700;white-space:nowrap}
-.selecteur select{width:min(620px,75vw);padding:.55rem .7rem;border:1px solid var(--ligne);border-radius:8px;background:var(--blanc);color:var(--encre);font:inherit;font-size:.86rem}
-.page-head .retour{margin-bottom:1.2rem;font-size:.86rem}
-.page-head .eyebrow{color:var(--sarcelle);font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.page-head .intro{max-width:52rem;color:var(--encre-douce);font-size:1.05rem}
-.page-head .tags{margin-bottom:0}
-.section .card{min-width:0}
-.section .card>h2{margin-top:0}
-.narrow{max-width:880px}
-.notice{margin-bottom:1.25rem}
-.territoire-card .section-heading{align-items:center}
-.territoire-card h2 a{color:var(--marine);text-decoration:none}
-.territoire-card h2 a:hover{color:var(--sarcelle)}
-.membres{margin-top:1rem}
-.membres summary{cursor:pointer;color:var(--marine);font-weight:750}
-.membres[open] summary{margin-bottom:1rem;color:var(--sarcelle)}
-.membres-card{margin-top:1.25rem}
-.liste-communes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.55rem;margin:0;padding:0;list-style:none}
-.liste-communes li{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .7rem;border:1px solid var(--ligne);border-radius:8px;background:var(--blanc);font-size:.86rem}
-.liste-communes li.ok{border-left:4px solid var(--sarcelle)}
-.liste-communes a{color:var(--marine);font-weight:650;text-decoration:none}
-.liste-communes a:hover{color:var(--sarcelle);text-decoration:underline}
-.badge{display:inline-block;flex:0 0 auto;padding:.15rem .5rem;border-radius:999px;background:var(--sarcelle-pale);color:#176561;font-size:.68rem;font-weight:750;white-space:nowrap}
-.badge.gris{background:#eef0f1;color:var(--encre-douce)}
-.seances{margin:0;padding:0;list-style:none}
-.seances li{margin-bottom:.55rem;padding:.75rem .85rem;border:1px solid var(--ligne);border-radius:9px;background:#fbfcfa}
-.seances .date{color:var(--marine);font-size:.9rem;font-weight:800}
-.pdf{float:right;margin-left:.5rem;color:var(--sarcelle);font-size:.74rem;font-weight:750;text-decoration:none}
-.pdf-absent{float:right;margin-left:.5rem;color:#8a969d;font-size:.72rem}
-.themes{clear:both;padding-top:.45rem}
-.etiquette{display:inline-block;margin:0 .25rem .25rem 0;padding:.12rem .45rem;border-radius:5px;background:var(--sarcelle-pale);color:#176561;font-size:.68rem}
-.themes-list{margin-top:1rem;overflow-wrap:anywhere}
-.liste-sujets{margin:0;padding:0;list-style:none}
-.carte-sujet{display:block;margin-bottom:.75rem;padding:1rem;border:1px solid var(--ligne);border-top:4px solid var(--sarcelle);border-radius:10px;background:var(--blanc);color:inherit;text-decoration:none;box-shadow:0 4px 14px rgba(23,50,77,.04)}
-.carte-sujet:hover{border-color:var(--sarcelle);box-shadow:var(--ombre);color:inherit}
-.carte-sujet.interco{border-top-color:var(--or)}
-.carte-sujet p{margin:.55rem 0 0;color:var(--encre-douce);font-size:.88rem}
-.ligne1{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
-.ligne1 .titre{color:var(--marine);font-weight:800}
-.ligne1 .badge{margin-left:auto}
-.emoji{font-size:1.15rem}
-.frise{margin:1rem 0 0;padding:0 0 0 1.5rem;border-left:2px solid var(--sarcelle);list-style:none}
-.frise li{position:relative;margin:0 0 1rem 1rem}
-.frise li::before{position:absolute;top:1.25rem;left:-2.05rem;width:.75rem;height:.75rem;border:3px solid var(--papier);border-radius:50%;background:var(--sarcelle);content:""}
-.frise li.presse::before{background:var(--or)}
-.carte-eve{padding:1rem 1.1rem;border:1px solid var(--ligne);border-radius:10px;background:var(--blanc)}
-.carte-eve.amber{border-color:#ead7a7;background:var(--or-pale)}
-.carte-eve .date{color:var(--marine);font-size:.82rem;font-weight:800}
-.carte-eve p{margin:.55rem 0 0}
-.pdf-zone{margin-left:auto;font-size:.75rem}
-.tag{display:inline-block;padding:.15rem .45rem;border-radius:5px;font-size:.66rem;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
-.tag.amber{background:var(--or-pale);color:#6b4a0d}
-.tag.bleu{background:var(--sarcelle-pale);color:#176561}
-.fort{font-weight:750}
-.formulaire-presse{margin-top:1.25rem}
-.formulaire{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem;padding:1rem;border:1px solid var(--ligne);border-radius:10px;background:#fbfcfa}
-.formulaire input{flex:1;min-width:150px;padding:.6rem .7rem;border:1px solid var(--ligne);border-radius:8px;background:var(--blanc);color:var(--encre);font:inherit;font-size:.86rem}
-.btn{display:inline-block;padding:.6rem .9rem;border:1px solid var(--marine);border-radius:8px;background:var(--marine);color:var(--blanc);cursor:pointer;font:inherit;font-size:.85rem;font-weight:750;text-decoration:none}
-.btn:hover{border-color:var(--sarcelle);background:var(--sarcelle);color:var(--blanc)}
-#p-sortie{display:block;width:100%;min-height:70px;margin-top:.7rem;padding:.7rem;border:1px solid var(--ligne);border-radius:8px;background:var(--blanc);color:var(--encre);font-family:ui-monospace,monospace;font-size:.78rem}
-code{padding:.1rem .3rem;border-radius:4px;background:#eef1f2;color:var(--marine);font-size:.86em;overflow-wrap:anywhere}
-pre{max-width:100%;overflow:auto;padding:1rem;border-radius:9px;background:var(--marine);color:var(--blanc)}
-pre code{background:transparent;color:inherit}
-.petit{color:var(--encre-douce);font-size:.8rem}
-.intro{color:var(--encre-douce)}
-@media(max-width:900px){.grid-2{grid-template-columns:1fr}.selecteur-bar{justify-content:flex-start}.territoire-card .section-heading{align-items:flex-start;flex-direction:column}}
-@media(max-width:600px){.selecteur{align-items:stretch;flex-direction:column;width:100%}.selecteur select{width:100%}.ligne1 .badge,.pdf-zone{margin-left:0}.pdf,.pdf-absent{float:none;display:inline-block;margin:.35rem 0 0}.frise{margin-left:.4rem;padding-left:.8rem}.frise li{margin-left:.8rem}}
-"""
+CSS = style_accueil() + "\n" + lire_text("composants.css")
 
 
 def page_redirection(cible, ancre):
-    """Conserve les anciennes URL sans dupliquer le guide ou le formulaire."""
     destination = cible + "#" + ancre
     return f"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
@@ -483,103 +530,26 @@ def page_redirection(cible, ancre):
 </body></html>"""
 
 
-README = """# conjuguer
+def js_json(valeur):
+    return json.dumps(valeur, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
-Lire les conseils municipaux **en travers du temps** : chaque collectivité publie ses comptes rendus
-séance par séance ; ce site propose l'autre lecture, par sujet, à travers le temps.
-
-## Périmètre
-- CC Les Balcons du Dauphiné (47 communes)
-- CC Lyon Saint-Exupéry en Dauphiné / LYSED (6 communes)
-- + les 2 conseils communautaires
-
-## Structure du dépôt
-```
-data/                ← les données (la source de vérité)
-  territoires.json   liste des intercos et communes
-  optevoz.json       1 commune = 1 fichier (séances + sujets)
-  morestel.json
-  ccbd.json        données propres au conseil communautaire CCBD
-  lysed.json       données propres au conseil communautaire LYSED
-  presse.json        articles de presse rattachés aux sujets
-  config.json        "repo": "utilisateur/depot" (active le bouton d'édition GitHub)
-outils/
-  generer.py         le générateur (python3, aucune dépendance)
-  accueil.html       gabarit de l'accueil et source des styles communs
-  editeur.html       gabarit de la page unique Contribuer (guide + formulaire JSON)
-docs/                ← site généré ET publié par GitHub Pages (ne pas éditer à la main)
-  index.html         accueil à rails, généré depuis outils/accueil.html
-  territoires.html   annuaire de toutes les collectivités
-  contribuer.html    guide de contribution et éditeur JSON réunis
-  docs/pdf/<commune>/   les PDF archivés (préservés par la régénération)
-```
-
-## Déployer sur GitHub Pages
-1. Créez un dépôt et poussez ce contenu (interface web ou GitHub Desktop).
-2. Settings → Pages → Source : branche `main`, dossier `/docs`.
-3. Le site est servi sur `https://<user>.github.io/<repo>/`.
-4. Renseignez `data/config.json` (`"repo": "utilisateur/depot"`) pour activer le bouton
-   « Coller dans presse.json sur GitHub », puis régénérez.
-
-## Ajouter un compte rendu (le cycle en 4 temps)
-1. **Dépôt du PDF** (manuel) : `docs/pdf/<commune>/AAAA-MM-JJ.pdf`
-   (plusieurs PDF pour une même date : `AAAA-MM-JJ a.pdf` / `… b.pdf`).
-2. **Extraction & étiquetage** (assisté par IA) : date, numéro, sujets pris dans le lexique existant.
-3. **Validation** (humaine) : corrigez `data/<commune>.json` si besoin.
-4. **Régénération** (automatique) : `python3 outils/generer.py` → tout le site se reconstruit.
-   Les pages ne s'éditent jamais à la main ; les PDF déjà déposés ne sont jamais effacés.
-
-Voir `docs/contribuer.html` : le guide et l'éditeur JSON sont réunis sur cette page.
-Les anciennes adresses `docs/editeur.html` et `docs/docs/contribuer.html` redirigent vers elle.
-
-## Ajouter un article de presse
-Chaque page sujet embarque un formulaire qui génère la ligne JSON prête à coller dans
-`data/presse.json` ; le bouton GitHub (si `config.json` renseigné) ouvre l'édition dans le navigateur.
-L'article se range automatiquement dans la frise du sujet, à sa date.
-
-## Intégrer une nouvelle commune
-Chaque commune du territoire a déjà sa page (statut « à alimenter »). Créez `data/<commune>.json`
-sur le modèle d'`optevoz.json` (comptes rendus intégraux) ou `morestel.json` (délibérations
-individuelles), puis régénérez : la page se remplit seule.
-
-## Alimenter une intercommunalité
-Les intercommunalités sont des collectivités à part entière. Leurs séances, sujets et événements
-sont saisis dans `data/ccbd.json` ou `data/lysed.json`, et leurs PDF dans `docs/pdf/ccbd/` ou
-`docs/pdf/lysed/`. La liste des communes membres reste accessible dans un second niveau de page.
-
-## Stockage
-- **Site** (HTML + JSON) : quelques centaines de Ko.
-- **PDF** : les PDF d'Optevoz (48 Mo, 51 fichiers 2018-2025) sont archivés dans `docs/pdf/optevoz/`
-  et servis par le site. Limite GitHub Pages : 1 Go publiés, 100 Go/mois de bande passante —
-  de la marge pour d'autres communes ; au-delà, on passe au lien vers la source officielle
-  (modèle appliqué à Morestel, dont chaque délibération renvoie à mairie.morestel.fr ou Pappers).
-
-## Données actuelles
-- Optevoz : 50 séances (2018-2025), 11 sujets, 51 PDF archivés (dont deux pour le conseil du
-  06/10/2020). Contenu issu des résumés d'indexation, à consolider par lecture du texte intégral.
-- Morestel : 6 conseils (2019-2025) + 2 délibérations du conseil communautaire (2022, 2026),
-  dont la centrale photovoltaïque sur l'ancienne carrière. Sources : mairie.morestel.fr,
-  balconsdudauphine.fr, Pappers.
-- Presse : 4 articles de démonstration montrant le classement automatique par date.
-"""
 
 def main():
     pdf_rep = os.path.join(SITE, "pdf")
     presse_rep = os.path.join(SITE, "presse")
     if os.path.exists(SITE):
-        # régénérer sans jamais toucher aux documents archivés
+        # Seuls les fichiers générés sont remplacés. Les documents locaux sont préservés.
         for item in os.listdir(SITE):
             if item not in ("pdf", "presse"):
-                shutil.rmtree(os.path.join(SITE, item)) if os.path.isdir(os.path.join(SITE, item)) else os.remove(os.path.join(SITE, item))
+                chemin = os.path.join(SITE, item)
+                shutil.rmtree(chemin) if os.path.isdir(chemin) else os.remove(chemin)
     else:
         os.makedirs(SITE)
     os.makedirs(pdf_rep, exist_ok=True)
     os.makedirs(presse_rep, exist_ok=True)
-    for t in territoires:
-        cles = [slug(c) for c in t["communes"]] + [t["id"]]
-        for cle in cles:
-            os.makedirs(os.path.join(pdf_rep, cle), exist_ok=True)
-            os.makedirs(os.path.join(presse_rep, cle), exist_ok=True)
+    for cle in CLES:
+        os.makedirs(os.path.join(pdf_rep, cle), exist_ok=True)
+        os.makedirs(os.path.join(presse_rep, cle), exist_ok=True)
     shutil.copytree(DATA, os.path.join(SITE, "data"))
 
     with open(os.path.join(SITE, "style.css"), "w", encoding="utf-8") as f:
@@ -588,6 +558,7 @@ def main():
         f.write(page_accueil())
     with open(os.path.join(SITE, "territoires.html"), "w", encoding="utf-8") as f:
         f.write(page_territoires())
+
     for t in territoires:
         rep = os.path.join(SITE, "interco", t["id"])
         os.makedirs(rep, exist_ok=True)
@@ -598,34 +569,26 @@ def main():
             for su in d_interco.get("sujets", []):
                 with open(os.path.join(rep, f"sujet-{su['id']}.html"), "w", encoding="utf-8") as f:
                     f.write(page_sujet(t["nom"], d_interco, su, t["id"]))
-    # Page unique : guide et éditeur JSON, avec redirections des anciennes URL.
-    toutes = [c for t in territoires for c in t["communes"]] + [t["nom"] for t in territoires]
+
     collectivites_editeur = []
     donnees_editeur = {}
-    themes_editeur = set()
     for t in territoires:
         for c in t["communes"]:
-            collectivites_editeur.append({"nom": c, "type": "commune", "epci": t["id"], "fichier": slug(c) + ".json"})
+            collectivites_editeur.append({
+                "nom": c, "type": "commune", "epci": t["id"], "fichier": slug(c) + ".json"
+            })
             if c in donnees:
                 donnees_editeur[c] = donnees[c]
-        collectivites_editeur.append({"nom": t["nom"], "type": "intercommunalité", "epci": t["id"], "fichier": t["id"] + ".json"})
+        collectivites_editeur.append({
+            "nom": t["nom"], "type": "intercommunalité", "epci": t["id"], "fichier": t["id"] + ".json"
+        })
         if t["id"] in intercos_donnees:
             donnees_editeur[t["nom"]] = intercos_donnees[t["id"]]
-    for d in donnees_editeur.values():
-        for se in d.get("seances", []):
-            themes_editeur.update(se.get("themes", []))
 
-    def js_json(valeur):
-        """JSON intégrable dans un script sans laisser fermer la balise."""
-        return json.dumps(valeur, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-
-    ed = open(os.path.join(RACINE, "outils", "editeur.html"), encoding="utf-8").read()
+    ed = lire_text("editeur.html")
     ed = ed.replace("%%SELECTEUR%%", select_collectivites("", None))
-    ed = ed.replace("%%COMMUNES%%", "".join(f'<option value="{c}">' for c in toutes))
-    ed = ed.replace("%%COMMUNES_JS%%", ",".join(json.dumps(c, ensure_ascii=False) for c in toutes))
     ed = ed.replace("%%COLLECTIVITES_JS%%", js_json(collectivites_editeur))
     ed = ed.replace("%%DONNEES_JS%%", js_json(donnees_editeur))
-    ed = ed.replace("%%THEMES_JS%%", js_json(sorted(themes_editeur)))
     with open(os.path.join(SITE, "contribuer.html"), "w", encoding="utf-8") as f:
         f.write(ed)
     os.makedirs(os.path.join(SITE, "docs"), exist_ok=True)
@@ -634,7 +597,7 @@ def main():
     with open(os.path.join(SITE, "editeur.html"), "w", encoding="utf-8") as f:
         f.write(page_redirection("contribuer.html", "editeur"))
     with open(os.path.join(RACINE, "README.md"), "w", encoding="utf-8") as f:
-        f.write(README)
+        f.write(lire_text("README.md"))
 
     stats = {"communes": 0, "pages": 0}
     for t in territoires:
@@ -652,13 +615,19 @@ def main():
                 with open(os.path.join(rep, "index.html"), "w", encoding="utf-8") as f:
                     f.write(page_commune_vide(c, t["id"]))
             stats["pages"] += 1
-    n_pdf = sum(len(files) for d_ in PDFS.values() for files in d_.values())
-    tous_sujets = list(donnees.values()) + list(intercos_donnees.values())
-    print(f"Site généré : {stats['pages']} communes ({stats['communes']} alimentées), "
-          f"{len(territoires)} intercommunalités ({sum(1 for d in intercos_donnees.values() if d.get('seances') or d.get('sujets'))} avec contenu), "
-          f"{sum(len(d.get('sujets', [])) for d in tous_sujets)} sujets, "
-          f"{sum(len(d.get('seances', [])) for d in tous_sujets)} séances, {len(presse)} articles de presse, "
-          f"{n_pdf} PDF archivés.")
+
+    toutes_donnees = list(donnees.values()) + list(intercos_donnees.values())
+    documents = [doc for d in toutes_donnees for doc in d.get("documents", [])]
+    n_off = sum(1 for doc in documents if est_officiel(doc))
+    n_autre = len(documents) - n_off
+    n_sujets = sum(len(d.get("sujets", [])) for d in toutes_donnees)
+    print(
+        f"Site généré : {stats['pages']} communes ({stats['communes']} alimentées), "
+        f"{len(territoires)} intercommunalités, {n_sujets} sujets, "
+        f"{len(documents)} documents ({n_off} comptes rendus officiels, {n_autre} autres sources), "
+        f"{nombre_fichiers(PDFS)} PDF officiels et {nombre_fichiers(AUTRES_FICHIERS)} autres fichiers archivés."
+    )
+
 
 if __name__ == "__main__":
     main()

@@ -1034,5 +1034,8 @@ pre{max-width:100%;overflow:auto;padding:1rem;border-radius:9px;background:var(-
 pre code{background:transparent;color:inherit}
 .petit{color:var(--encre-douce);font-size:.8rem}
 .intro{color:var(--encre-douce)}
+.seances .pdf-zone{float:right;max-width:60%;text-align:right}
+.seances .titre-seance{clear:both;padding-top:.45rem;margin-bottom:.25rem}
+.frise .ligne1 .tag{margin-bottom:.2rem}
 @media(max-width:900px){.grid-2{grid-template-columns:1fr}.selecteur-bar{justify-content:flex-start}.territoire-card .section-heading{align-items:flex-start;flex-direction:column}}
-@media(max-width:600px){.selecteur{align-items:stretch;flex-direction:column;width:100%}.selecteur select{width:100%}.ligne1 .badge,.pdf-zone{margin-left:0}.pdf,.pdf-absent{float:none;display:inline-block;margin:.35rem 0 0}.frise{margin-left:.4rem;padding-left:.8rem}.frise li{margin-left:.8rem}}
+@media(max-width:600px){.seances .pdf-zone{float:none;max-width:none;text-align:left}.selecteur{align-items:stretch;flex-direction:column;width:100%}.selecteur select{width:100%}.ligne1 .badge,.pdf-zone{margin-left:0}.pdf,.pdf-absent{float:none;display:inline-block;margin:.35rem 0 0}.frise{margin-left:.4rem;padding-left:.8rem}.frise li{margin-left:.8rem}}

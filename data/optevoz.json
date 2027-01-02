@@ -4,146 +4,1259 @@
   "mode_publication": "Comptes rendus intégraux (1 PDF = 1 séance)",
   "source": "Site de la commune",
   "note": "Données extraites des résumés d'indexation des 51 comptes rendus 2018-2025. Les montants et votes exacts restent à consolider par lecture du texte intégral.",
-  "seances": [
-    {"date": "2018-11-05", "themes": ["Bâtiments & voirie", "Urbanisme", "Enfance & jeunesse", "Budget", "Communication"]},
-    {"date": "2019-01-07", "themes": ["Éclairage public", "Budget", "PLU", "École"]},
-    {"date": "2019-02-04", "themes": ["Environnement", "Patrimoine", "Salle des fêtes", "Téléalarme"]},
-    {"date": "2019-03-04", "themes": ["Commerces & baux", "Vidéo-protection", "Urbanisme", "Jobs d'été"]},
-    {"date": "2019-03-27", "themes": ["Budget", "Compte administratif"]},
-    {"date": "2019-04-01", "themes": ["Voirie", "Environnement", "Enfance & jeunesse"]},
-    {"date": "2019-05-06", "themes": ["Vidéo-protection", "Sécurité civile", "Espaces naturels"]},
-    {"date": "2019-06-03", "themes": ["Commerces & baux", "Éclairage public", "École"]},
-    {"date": "2019-07-01", "themes": ["Voirie", "PLU", "Salle des fêtes", "Communication"]},
-    {"date": "2019-07-22", "themes": ["Éclairage public", "Vidéo-protection", "Éolien", "Jobs d'été"]},
-    {"date": "2019-09-02", "themes": ["Sécurité routière", "Éolien", "Déchets", "École", "PLU"]},
-    {"date": "2019-10-07", "themes": ["Chaufferie bois", "Salle des fêtes", "Éolien", "Logement"]},
-    {"date": "2019-11-04", "themes": ["Voirie", "Salle des fêtes", "Social", "Portage de repas"]},
-    {"date": "2019-12-02", "themes": ["Salle polyvalente", "PLU", "Portage de repas", "Patrimoine"]},
-    {"date": "2020-01-06", "themes": ["Salle polyvalente", "Contentieux", "Éclairage public"]},
-    {"date": "2020-02-03", "themes": ["Éclairage public", "École", "Budget"]},
-    {"date": "2020-03-02", "themes": ["(quorum non atteint)"]},
-    {"date": "2020-03-09", "themes": ["Éclairage public", "Covid-19", "Budget"]},
-    {"date": "2020-04-08", "themes": ["Covid-19", "Logement", "Déchets", "École"]},
-    {"date": "2020-04-22", "themes": ["Covid-19", "Voirie", "École", "Solidarité"]},
-    {"date": "2020-10-06", "themes": ["Covid-19", "Publication des comptes rendus", "Déchets", "Forêt"]},
-    {"date": "2020-11-10", "themes": ["Élus", "Contentieux", "RGPD", "Éclairage public"]},
-    {"date": "2020-12-01", "themes": ["Salle polyvalente", "École", "Budget", "Sécurité civile", "Agents municipaux"]},
-    {"date": "2021-02-02", "themes": ["Commerces & baux", "Stationnement", "Communication", "Solidarité"]},
-    {"date": "2021-03-02", "themes": ["Éclairage public", "Communication", "Covid-19"]},
-    {"date": "2021-03-30", "themes": ["Budget", "Numérique scolaire"]},
-    {"date": "2021-05-11", "themes": ["Agents municipaux", "Éclairage public", "Cimetière", "Carrière"]},
-    {"date": "2021-06-01", "themes": ["Social", "Urbanisme", "Sécurité"]},
-    {"date": "2021-09-21", "themes": ["Logement social", "Chaufferie bois", "Salle polyvalente"]},
-    {"date": "2021-10-07", "themes": ["Chaufferie bois", "Intercommunalité", "Salle des fêtes"]},
-    {"date": "2021-11-10", "themes": ["Commerces & baux", "École", "Voirie"]},
-    {"date": "2021-12-07", "themes": ["Agents municipaux", "Salle polyvalente", "Communication", "Covid-19"]},
-    {"date": "2022-02-08", "themes": ["Contentieux", "Intercommunalité", "École"]},
-    {"date": "2022-03-15", "themes": ["Salle polyvalente", "Subventions", "ADMR"]},
-    {"date": "2022-03-31", "themes": ["Budget", "Compte administratif"]},
-    {"date": "2022-04-12", "themes": ["Voirie", "Budget", "ADMR", "École"]},
-    {"date": "2023-02-21", "themes": ["Agents municipaux", "Chaufferie bois", "Ludothèque", "Numérique scolaire", "Jobs d'été"]},
-    {"date": "2023-03-28", "themes": ["Budget", "Salle des fêtes"]},
-    {"date": "2023-05-02", "themes": ["Voirie", "École", "ADMR", "Environnement", "Énergie nucléaire"]},
-    {"date": "2023-07-10", "themes": ["PLU", "École", "Salle des fêtes"]},
-    {"date": "2023-10-10", "themes": ["Voirie", "Chaufferie bois", "Logement"]},
-    {"date": "2023-12-12", "themes": ["Numérique scolaire", "Agents municipaux", "Carrière", "Salle des fêtes"]},
-    {"date": "2024-02-13", "themes": ["Agents municipaux", "Énergies renouvelables", "Social"]},
-    {"date": "2024-03-26", "themes": ["Agents municipaux", "Santé", "École", "Budget"]},
-    {"date": "2024-04-09", "themes": ["Budget", "Compte administratif"]},
-    {"date": "2024-05-28", "themes": ["Environnement", "École", "Subventions", "Énergie nucléaire"]},
-    {"date": "2024-07-09", "themes": ["PLU", "Énergies renouvelables", "Carrière", "Environnement"]},
-    {"date": "2024-10-01", "themes": ["Salle des fêtes", "Logement social", "Énergies renouvelables", "Numérique scolaire"]},
-    {"date": "2024-11-19", "themes": ["Agents municipaux", "Téléalarme", "École", "Subventions"]},
-    {"date": "2025-02-18", "themes": ["Voirie", "École", "Solidarité", "Jobs d'été"]}
-  ],
+  "version": 2,
   "sujets": [
-    {"id": "salle", "emoji": "🏗️", "titre": "Salle des fêtes / polyvalente", "desc": "Du problème de bruit (2018) à l'achat foncier puis au financement budgétaire.", "events": [
-      {"date": "2018-11-05", "text": "Plaintes de bruit ; usage de la salle communale maintenu."},
-      {"date": "2019-10-07", "text": "Transferts financiers pour la rénovation ; question du dépôt de caution lié au bruit."},
-      {"date": "2020-01-06", "text": "Rénovation de la salle polyvalente à l'ordre du jour."},
-      {"date": "2020-12-01", "text": "Approbation d'un projet de nouvelle salle communale."},
-      {"date": "2021-09-21", "text": "Acquisition de terrain pour la salle polyvalente."},
-      {"date": "2021-12-07", "text": "Achat d'une parcelle ; demande de subvention chauffage salle + école."},
-      {"date": "2022-03-15", "text": "Acquisition d'une partie de la parcelle B099 pour le projet."},
-      {"date": "2023-03-28", "text": "Budget 2023 : moyens dégagés pour la nouvelle salle des fêtes."},
-      {"date": "2023-12-12", "text": "Exonération de frais de chauffage pour des locations."},
-      {"date": "2024-10-01", "text": "Décisions sur les frais de chauffage de la salle des fêtes."}
-    ]},
-    {"id": "chaufferie", "emoji": "🔥", "titre": "Chaufferie bois (mairie + école)", "desc": "Quatre ans entre l'identification du besoin et le marché.", "events": [
-      {"date": "2019-10-07", "text": "Remplacement de la chaudière évoqué."},
-      {"date": "2021-09-21", "text": "Étude de solutions de chauffage des bâtiments communaux."},
-      {"date": "2021-10-07", "text": "Chaudière bois approuvée : 175 300 €, subventions Département/Région demandées."},
-      {"date": "2023-02-21", "text": "Validation du marché de la chaufferie bois."},
-      {"date": "2023-10-10", "text": "Assurance de la chaufferie ; convention chauffage de l'Auberge avec AIH."}
-    ]},
-    {"id": "plu", "emoji": "🗺️", "titre": "PLU (plan local d'urbanisme)", "desc": "Révision, approbation, contentieux, nouvelle révision générale.", "events": [
-      {"date": "2019-01-07", "text": "Révision du PLU évoquée."},
-      {"date": "2019-07-01", "text": "Report de l'approbation."},
-      {"date": "2019-09-02", "text": "Approbation de la révision du PLU."},
-      {"date": "2019-12-02", "text": "Recours contentieux contre le PLU."},
-      {"date": "2021-06-01", "text": "Refus du transfert de la compétence urbanisme à la communauté de communes."},
-      {"date": "2023-07-10", "text": "Révision générale ; désignation du bureau d'études."},
-      {"date": "2024-07-09", "text": "Poursuite de la révision du PLU."}
-    ]},
-    {"id": "carriere", "emoji": "⛏️", "titre": "La carrière", "desc": "Le positionnement municipal bascule entre 2021 et 2024.", "events": [
-      {"date": "2021-05-11", "text": "Avis favorable sur l'extension de la carrière."},
-      {"date": "2023-12-12", "text": "Avis demandé sur la réouverture et l'extension."},
-      {"date": "2024-07-09", "text": "Opposition à l'extension de la carrière."}
-    ]},
-    {"id": "enr", "emoji": "⚡", "titre": "Énergies renouvelables", "desc": "Éolien, photovoltaïque, zones d'accélération.", "events": [
-      {"date": "2019-07-22", "text": "Projet éolien à l'étude."},
-      {"date": "2019-10-07", "text": "Suite du projet éolien."},
-      {"date": "2021-07-01", "text": "Séance supplémentaire bâtiments + énergies renouvelables."},
-      {"date": "2024-02-13", "text": "Repérage de zones d'accélération ENR."},
-      {"date": "2024-07-09", "text": "Photovoltaïque sur le toit de l'école."},
-      {"date": "2024-10-01", "text": "Validation des zones ENR."}
-    ]},
-    {"id": "numerique", "emoji": "💻", "titre": "Numérique à l'école (TNE / ENT)", "desc": "Du matériel plan de relance à la seconde candidature TNE.", "events": [
-      {"date": "2021-03-30", "text": "Subvention matériel numérique scolaire (plan de relance)."},
-      {"date": "2023-02-21", "text": "Candidature au Territoire Numérique Éducatif."},
-      {"date": "2023-12-12", "text": "Prolongation TNE, déploiement de l'ENT."},
-      {"date": "2024-10-01", "text": "Validation d'une seconde candidature TNE."}
-    ]},
-    {"id": "social", "emoji": "❤️", "titre": "Social & personnes âgées", "desc": "Téléalarme, repas des aînés, ADMR, soins à domicile.", "events": [
-      {"date": "2019-02-04", "text": "Renouvellement du contrat de téléalarme."},
-      {"date": "2019-12-02", "text": "Portage de repas pour les seniors."},
-      {"date": "2020-10-06", "text": "Repas des aînés remplacé par un colis (covid)."},
-      {"date": "2021-12-07", "text": "Repas des aînés annulé (covid)."},
-      {"date": "2022-03-15", "text": "Refus SSIAD, choix de l'ADMR Val d'Amby."},
-      {"date": "2022-04-12", "text": "Subvention ADMR : 400 €."},
-      {"date": "2024-02-13", "text": "Participation financière au repas des aînés votée."},
-      {"date": "2024-11-19", "text": "Renouvellement téléalarme (CCAS de Bourgoin-Jallieu) ; subvention centre de soins Les Lauzes."}
-    ]},
-    {"id": "agents", "emoji": "👩‍💼", "titre": "Agents municipaux", "desc": "RIFSEEP, primes, protection et retraite complémentaire.", "events": [
-      {"date": "2021-12-07", "text": "RIFSEEP, heures supplémentaires, chèques cadeaux."},
-      {"date": "2023-02-21", "text": "Création d'un poste administratif à temps partiel."},
-      {"date": "2023-12-12", "text": "Prime exceptionnelle de pouvoir d'achat."},
-      {"date": "2024-02-13", "text": "Protection sociale complémentaire des agents."},
-      {"date": "2024-03-26", "text": "Création de postes pour les services techniques."},
-      {"date": "2024-11-19", "text": "Retraite complémentaire : 15 €/agent/mois."}
-    ]},
-    {"id": "eclairage", "emoji": "💡", "titre": "Éclairage public", "desc": "SEDI, rénovation des lanternes, lavoir, TE38. Le même fil existe à Morestel.", "events": [
-      {"date": "2019-01-07", "text": "Transfert de la compétence éclairage au SEDI."},
-      {"date": "2019-06-03", "text": "Projet de rénovation des luminaires."},
-      {"date": "2019-07-22", "text": "Éclairage du lavoir."},
-      {"date": "2020-02-03", "text": "Lavoir et éclairage public à l'ordre du jour."},
-      {"date": "2020-03-09", "text": "Projet d'éclairage TE38."},
-      {"date": "2021-03-02", "text": "Financement de la rénovation de 44 lanternes."},
-      {"date": "2021-05-11", "text": "Éclairage du parking de l'auberge."}
-    ]},
-    {"id": "communication", "emoji": "📢", "titre": "Communication municipale", "desc": "Publication des comptes rendus, Facebook, Panneau Pocket.", "events": [
-      {"date": "2020-10-06", "text": "Choix du format de publication des comptes rendus : intégralité en ligne, décisions au panneau."},
-      {"date": "2021-02-02", "text": "Création d'une page Facebook."},
-      {"date": "2021-03-02", "text": "Adoption de l'application Panneau Pocket."},
-      {"date": "2021-12-07", "text": "Retrait des annonces commerciales de Panneau Pocket."}
-    ]},
-    {"id": "covid", "emoji": "🦠", "titre": "Covid-19", "desc": "Séances en visio ou à huis clos, solidarité, loyers.", "events": [
-      {"date": "2020-03-09", "text": "Premiers points coronavirus en conseil."},
-      {"date": "2020-04-08", "text": "Visio : élections, incendie déchetterie, dispenses de loyers, écoles."},
-      {"date": "2020-04-22", "text": "Visio : action masques lavables (subvention carburant 100 €)."},
-      {"date": "2020-10-06", "text": "Huis clos ; repas des aînés remplacé par un colis."},
-      {"date": "2021-02-02", "text": "Fond de solidarité municipale pour les commerces touchés."},
-      {"date": "2021-12-07", "text": "Dernières mesures covid (repas annulé)."}
-    ]}
+    {
+      "id": "salle",
+      "emoji": "🏗️",
+      "titre": "Salle des fêtes / polyvalente",
+      "desc": "Du problème de bruit (2018) à l'achat foncier puis au financement budgétaire."
+    },
+    {
+      "id": "chaufferie",
+      "emoji": "🔥",
+      "titre": "Chaufferie bois (mairie + école)",
+      "desc": "Quatre ans entre l'identification du besoin et le marché."
+    },
+    {
+      "id": "plu",
+      "emoji": "🗺️",
+      "titre": "PLU (plan local d'urbanisme)",
+      "desc": "Révision, approbation, contentieux, nouvelle révision générale."
+    },
+    {
+      "id": "carriere",
+      "emoji": "⛏️",
+      "titre": "La carrière",
+      "desc": "Le positionnement municipal bascule entre 2021 et 2024."
+    },
+    {
+      "id": "enr",
+      "emoji": "⚡",
+      "titre": "Énergies renouvelables",
+      "desc": "Éolien, photovoltaïque, zones d'accélération."
+    },
+    {
+      "id": "numerique",
+      "emoji": "💻",
+      "titre": "Numérique à l'école (TNE / ENT)",
+      "desc": "Du matériel plan de relance à la seconde candidature TNE."
+    },
+    {
+      "id": "social",
+      "emoji": "❤️",
+      "titre": "Social & personnes âgées",
+      "desc": "Téléalarme, repas des aînés, ADMR, soins à domicile."
+    },
+    {
+      "id": "agents",
+      "emoji": "👩‍💼",
+      "titre": "Agents municipaux",
+      "desc": "RIFSEEP, primes, protection et retraite complémentaire."
+    },
+    {
+      "id": "eclairage",
+      "emoji": "💡",
+      "titre": "Éclairage public",
+      "desc": "SEDI, rénovation des lanternes, lavoir, TE38. Le même fil existe à Morestel."
+    },
+    {
+      "id": "communication",
+      "emoji": "📢",
+      "titre": "Communication municipale",
+      "desc": "Publication des comptes rendus, Facebook, Panneau Pocket."
+    },
+    {
+      "id": "covid",
+      "emoji": "🦠",
+      "titre": "Covid-19",
+      "desc": "Séances en visio ou à huis clos, solidarité, loyers."
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-2018-11-05",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2018-11-05",
+      "titre": "Séance du 05/11/2018",
+      "source": "",
+      "themes": [
+        "Bâtiments & voirie",
+        "Urbanisme",
+        "Enfance & jeunesse",
+        "Budget",
+        "Communication"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": "Plaintes de bruit ; usage de la salle communale maintenu."
+        }
+      ]
+    },
+    {
+      "id": "doc-2019-01-07",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-01-07",
+      "titre": "Séance du 07/01/2019",
+      "source": "",
+      "themes": [
+        "Éclairage public",
+        "Budget",
+        "PLU",
+        "École"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "plu",
+          "texte": "Révision du PLU évoquée."
+        },
+        {
+          "sujet": "eclairage",
+          "texte": "Transfert de la compétence éclairage au SEDI."
+        }
+      ]
+    },
+    {
+      "id": "doc-2019-02-04",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-02-04",
+      "titre": "Séance du 04/02/2019",
+      "source": "",
+      "themes": [
+        "Environnement",
+        "Patrimoine",
+        "Salle des fêtes",
+        "Téléalarme"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "social",
+          "texte": "Renouvellement du contrat de téléalarme."
+        }
+      ]
+    },
+    {
+      "id": "doc-2019-03-04",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-03-04",
+      "titre": "Séance du 04/03/2019",
+      "source": "",
+      "themes": [
+        "Commerces & baux",
+        "Vidéo-protection",
+        "Urbanisme",
+        "Jobs d'été"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2019-03-27",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-03-27",
+      "titre": "Séance du 27/03/2019",
+      "source": "",
+      "themes": [
+        "Budget",
+        "Compte administratif"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2019-04-01",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-04-01",
+      "titre": "Séance du 01/04/2019",
+      "source": "",
+      "themes": [
+        "Voirie",
+        "Environnement",
+        "Enfance & jeunesse"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2019-05-06",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-05-06",
+      "titre": "Séance du 06/05/2019",
+      "source": "",
+      "themes": [
+        "Vidéo-protection",
+        "Sécurité civile",
+        "Espaces naturels"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2019-06-03",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-06-03",
+      "titre": "Séance du 03/06/2019",
+      "source": "",
+      "themes": [
+        "Commerces & baux",
+        "Éclairage public",
+        "École"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "eclairage",
+          "texte": "Projet de rénovation des luminaires."
+        }
+      ]
+    },
+    {
+      "id": "doc-2019-07-01",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-07-01",
+      "titre": "Séance du 01/07/2019",
+      "source": "",
+      "themes": [
+        "Voirie",
+        "PLU",
+        "Salle des fêtes",
+        "Communication"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "plu",
+          "texte": "Report de l'approbation."
+        }
+      ]
+    },
+    {
+      "id": "doc-2019-07-22",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-07-22",
+      "titre": "Séance du 22/07/2019",
+      "source": "",
+      "themes": [
+        "Éclairage public",
+        "Vidéo-protection",
+        "Éolien",
+        "Jobs d'été"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "enr",
+          "texte": "Projet éolien à l'étude."
+        },
+        {
+          "sujet": "eclairage",
+          "texte": "Éclairage du lavoir."
+        }
+      ]
+    },
+    {
+      "id": "doc-2019-09-02",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-09-02",
+      "titre": "Séance du 02/09/2019",
+      "source": "",
+      "themes": [
+        "Sécurité routière",
+        "Éolien",
+        "Déchets",
+        "École",
+        "PLU"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "plu",
+          "texte": "Approbation de la révision du PLU."
+        }
+      ]
+    },
+    {
+      "id": "doc-2019-10-07",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-10-07",
+      "titre": "Séance du 07/10/2019",
+      "source": "",
+      "themes": [
+        "Chaufferie bois",
+        "Salle des fêtes",
+        "Éolien",
+        "Logement"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": "Transferts financiers pour la rénovation ; question du dépôt de caution lié au bruit."
+        },
+        {
+          "sujet": "chaufferie",
+          "texte": "Remplacement de la chaudière évoqué."
+        },
+        {
+          "sujet": "enr",
+          "texte": "Suite du projet éolien."
+        }
+      ]
+    },
+    {
+      "id": "doc-2019-11-04",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-11-04",
+      "titre": "Séance du 04/11/2019",
+      "source": "",
+      "themes": [
+        "Voirie",
+        "Salle des fêtes",
+        "Social",
+        "Portage de repas"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2019-12-02",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2019-12-02",
+      "titre": "Séance du 02/12/2019",
+      "source": "",
+      "themes": [
+        "Salle polyvalente",
+        "PLU",
+        "Portage de repas",
+        "Patrimoine"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "plu",
+          "texte": "Recours contentieux contre le PLU."
+        },
+        {
+          "sujet": "social",
+          "texte": "Portage de repas pour les seniors."
+        }
+      ]
+    },
+    {
+      "id": "doc-2020-01-06",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2020-01-06",
+      "titre": "Séance du 06/01/2020",
+      "source": "",
+      "themes": [
+        "Salle polyvalente",
+        "Contentieux",
+        "Éclairage public"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": "Rénovation de la salle polyvalente à l'ordre du jour."
+        }
+      ]
+    },
+    {
+      "id": "doc-2020-02-03",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2020-02-03",
+      "titre": "Séance du 03/02/2020",
+      "source": "",
+      "themes": [
+        "Éclairage public",
+        "École",
+        "Budget"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "eclairage",
+          "texte": "Lavoir et éclairage public à l'ordre du jour."
+        }
+      ]
+    },
+    {
+      "id": "doc-2020-03-02",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2020-03-02",
+      "titre": "Séance du 02/03/2020",
+      "source": "",
+      "themes": [
+        "(quorum non atteint)"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2020-03-09",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2020-03-09",
+      "titre": "Séance du 09/03/2020",
+      "source": "",
+      "themes": [
+        "Éclairage public",
+        "Covid-19",
+        "Budget"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "eclairage",
+          "texte": "Projet d'éclairage TE38."
+        },
+        {
+          "sujet": "covid",
+          "texte": "Premiers points coronavirus en conseil."
+        }
+      ]
+    },
+    {
+      "id": "doc-2020-04-08",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2020-04-08",
+      "titre": "Séance du 08/04/2020",
+      "source": "",
+      "themes": [
+        "Covid-19",
+        "Logement",
+        "Déchets",
+        "École"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "covid",
+          "texte": "Visio : élections, incendie déchetterie, dispenses de loyers, écoles."
+        }
+      ]
+    },
+    {
+      "id": "doc-2020-04-22",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2020-04-22",
+      "titre": "Séance du 22/04/2020",
+      "source": "",
+      "themes": [
+        "Covid-19",
+        "Voirie",
+        "École",
+        "Solidarité"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "covid",
+          "texte": "Visio : action masques lavables (subvention carburant 100 €)."
+        }
+      ]
+    },
+    {
+      "id": "doc-2020-10-06",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2020-10-06",
+      "titre": "Séance du 06/10/2020",
+      "source": "",
+      "themes": [
+        "Covid-19",
+        "Publication des comptes rendus",
+        "Déchets",
+        "Forêt"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "social",
+          "texte": "Repas des aînés remplacé par un colis (covid)."
+        },
+        {
+          "sujet": "communication",
+          "texte": "Choix du format de publication des comptes rendus : intégralité en ligne, décisions au panneau."
+        },
+        {
+          "sujet": "covid",
+          "texte": "Huis clos ; repas des aînés remplacé par un colis."
+        }
+      ]
+    },
+    {
+      "id": "doc-2020-11-10",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2020-11-10",
+      "titre": "Séance du 10/11/2020",
+      "source": "",
+      "themes": [
+        "Élus",
+        "Contentieux",
+        "RGPD",
+        "Éclairage public"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2020-12-01",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2020-12-01",
+      "titre": "Séance du 01/12/2020",
+      "source": "",
+      "themes": [
+        "Salle polyvalente",
+        "École",
+        "Budget",
+        "Sécurité civile",
+        "Agents municipaux"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": "Approbation d'un projet de nouvelle salle communale."
+        }
+      ]
+    },
+    {
+      "id": "doc-2021-02-02",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2021-02-02",
+      "titre": "Séance du 02/02/2021",
+      "source": "",
+      "themes": [
+        "Commerces & baux",
+        "Stationnement",
+        "Communication",
+        "Solidarité"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "communication",
+          "texte": "Création d'une page Facebook."
+        },
+        {
+          "sujet": "covid",
+          "texte": "Fond de solidarité municipale pour les commerces touchés."
+        }
+      ]
+    },
+    {
+      "id": "doc-2021-03-02",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2021-03-02",
+      "titre": "Séance du 02/03/2021",
+      "source": "",
+      "themes": [
+        "Éclairage public",
+        "Communication",
+        "Covid-19"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "eclairage",
+          "texte": "Financement de la rénovation de 44 lanternes."
+        },
+        {
+          "sujet": "communication",
+          "texte": "Adoption de l'application Panneau Pocket."
+        }
+      ]
+    },
+    {
+      "id": "doc-2021-03-30",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2021-03-30",
+      "titre": "Séance du 30/03/2021",
+      "source": "",
+      "themes": [
+        "Budget",
+        "Numérique scolaire"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "numerique",
+          "texte": "Subvention matériel numérique scolaire (plan de relance)."
+        }
+      ]
+    },
+    {
+      "id": "doc-2021-05-11",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2021-05-11",
+      "titre": "Séance du 11/05/2021",
+      "source": "",
+      "themes": [
+        "Agents municipaux",
+        "Éclairage public",
+        "Cimetière",
+        "Carrière"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "carriere",
+          "texte": "Avis favorable sur l'extension de la carrière."
+        },
+        {
+          "sujet": "eclairage",
+          "texte": "Éclairage du parking de l'auberge."
+        }
+      ]
+    },
+    {
+      "id": "doc-2021-06-01",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2021-06-01",
+      "titre": "Séance du 01/06/2021",
+      "source": "",
+      "themes": [
+        "Social",
+        "Urbanisme",
+        "Sécurité"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "plu",
+          "texte": "Refus du transfert de la compétence urbanisme à la communauté de communes."
+        }
+      ]
+    },
+    {
+      "id": "doc-2021-07-01-evenement",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "autre",
+      "date": "2021-07-01",
+      "titre": "Événement du 01/07/2021",
+      "source": "",
+      "themes": [],
+      "note": "Document reconstitué depuis une occurrence qui n’avait pas de séance correspondante dans l’ancien modèle.",
+      "afficher_dans_seances": false,
+      "occurrences": [
+        {
+          "sujet": "enr",
+          "texte": "Séance supplémentaire bâtiments + énergies renouvelables."
+        }
+      ]
+    },
+    {
+      "id": "doc-2021-09-21",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2021-09-21",
+      "titre": "Séance du 21/09/2021",
+      "source": "",
+      "themes": [
+        "Logement social",
+        "Chaufferie bois",
+        "Salle polyvalente"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": "Acquisition de terrain pour la salle polyvalente."
+        },
+        {
+          "sujet": "chaufferie",
+          "texte": "Étude de solutions de chauffage des bâtiments communaux."
+        }
+      ]
+    },
+    {
+      "id": "doc-2021-10-07",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2021-10-07",
+      "titre": "Séance du 07/10/2021",
+      "source": "",
+      "themes": [
+        "Chaufferie bois",
+        "Intercommunalité",
+        "Salle des fêtes"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "chaufferie",
+          "texte": "Chaudière bois approuvée : 175 300 €, subventions Département/Région demandées."
+        }
+      ]
+    },
+    {
+      "id": "doc-2021-11-10",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2021-11-10",
+      "titre": "Séance du 10/11/2021",
+      "source": "",
+      "themes": [
+        "Commerces & baux",
+        "École",
+        "Voirie"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2021-12-07",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2021-12-07",
+      "titre": "Séance du 07/12/2021",
+      "source": "",
+      "themes": [
+        "Agents municipaux",
+        "Salle polyvalente",
+        "Communication",
+        "Covid-19"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": "Achat d'une parcelle ; demande de subvention chauffage salle + école."
+        },
+        {
+          "sujet": "social",
+          "texte": "Repas des aînés annulé (covid)."
+        },
+        {
+          "sujet": "agents",
+          "texte": "RIFSEEP, heures supplémentaires, chèques cadeaux."
+        },
+        {
+          "sujet": "communication",
+          "texte": "Retrait des annonces commerciales de Panneau Pocket."
+        },
+        {
+          "sujet": "covid",
+          "texte": "Dernières mesures covid (repas annulé)."
+        }
+      ]
+    },
+    {
+      "id": "doc-2022-02-08",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2022-02-08",
+      "titre": "Séance du 08/02/2022",
+      "source": "",
+      "themes": [
+        "Contentieux",
+        "Intercommunalité",
+        "École"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2022-03-15",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2022-03-15",
+      "titre": "Séance du 15/03/2022",
+      "source": "",
+      "themes": [
+        "Salle polyvalente",
+        "Subventions",
+        "ADMR"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": "Acquisition d'une partie de la parcelle B099 pour le projet."
+        },
+        {
+          "sujet": "social",
+          "texte": "Refus SSIAD, choix de l'ADMR Val d'Amby."
+        }
+      ]
+    },
+    {
+      "id": "doc-2022-03-31",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2022-03-31",
+      "titre": "Séance du 31/03/2022",
+      "source": "",
+      "themes": [
+        "Budget",
+        "Compte administratif"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2022-04-12",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2022-04-12",
+      "titre": "Séance du 12/04/2022",
+      "source": "",
+      "themes": [
+        "Voirie",
+        "Budget",
+        "ADMR",
+        "École"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "social",
+          "texte": "Subvention ADMR : 400 €."
+        }
+      ]
+    },
+    {
+      "id": "doc-2023-02-21",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2023-02-21",
+      "titre": "Séance du 21/02/2023",
+      "source": "",
+      "themes": [
+        "Agents municipaux",
+        "Chaufferie bois",
+        "Ludothèque",
+        "Numérique scolaire",
+        "Jobs d'été"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "chaufferie",
+          "texte": "Validation du marché de la chaufferie bois."
+        },
+        {
+          "sujet": "numerique",
+          "texte": "Candidature au Territoire Numérique Éducatif."
+        },
+        {
+          "sujet": "agents",
+          "texte": "Création d'un poste administratif à temps partiel."
+        }
+      ]
+    },
+    {
+      "id": "doc-2023-03-28",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2023-03-28",
+      "titre": "Séance du 28/03/2023",
+      "source": "",
+      "themes": [
+        "Budget",
+        "Salle des fêtes"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": "Budget 2023 : moyens dégagés pour la nouvelle salle des fêtes."
+        }
+      ]
+    },
+    {
+      "id": "presse-2023-04-10-1",
+      "categorie": "presse_et_autres_sources",
+      "nature": "article_presse",
+      "date": "2023-04-10",
+      "titre": "Une nouvelle salle des fêtes inscrite au budget 2023",
+      "source": "Le Dauphiné (démo)",
+      "note": "Rattaché au sujet et daté : il s'insère entre les délibérations.",
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": ""
+        }
+      ]
+    },
+    {
+      "id": "doc-2023-05-02",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2023-05-02",
+      "titre": "Séance du 02/05/2023",
+      "source": "",
+      "themes": [
+        "Voirie",
+        "École",
+        "ADMR",
+        "Environnement",
+        "Énergie nucléaire"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2023-07-10",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2023-07-10",
+      "titre": "Séance du 10/07/2023",
+      "source": "",
+      "themes": [
+        "PLU",
+        "École",
+        "Salle des fêtes"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "plu",
+          "texte": "Révision générale ; désignation du bureau d'études."
+        }
+      ]
+    },
+    {
+      "id": "doc-2023-10-10",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2023-10-10",
+      "titre": "Séance du 10/10/2023",
+      "source": "",
+      "themes": [
+        "Voirie",
+        "Chaufferie bois",
+        "Logement"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "chaufferie",
+          "texte": "Assurance de la chaufferie ; convention chauffage de l'Auberge avec AIH."
+        }
+      ]
+    },
+    {
+      "id": "doc-2023-12-12",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2023-12-12",
+      "titre": "Séance du 12/12/2023",
+      "source": "",
+      "themes": [
+        "Numérique scolaire",
+        "Agents municipaux",
+        "Carrière",
+        "Salle des fêtes"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": "Exonération de frais de chauffage pour des locations."
+        },
+        {
+          "sujet": "carriere",
+          "texte": "Avis demandé sur la réouverture et l'extension."
+        },
+        {
+          "sujet": "numerique",
+          "texte": "Prolongation TNE, déploiement de l'ENT."
+        },
+        {
+          "sujet": "agents",
+          "texte": "Prime exceptionnelle de pouvoir d'achat."
+        }
+      ]
+    },
+    {
+      "id": "doc-2024-02-13",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2024-02-13",
+      "titre": "Séance du 13/02/2024",
+      "source": "",
+      "themes": [
+        "Agents municipaux",
+        "Énergies renouvelables",
+        "Social"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "enr",
+          "texte": "Repérage de zones d'accélération ENR."
+        },
+        {
+          "sujet": "social",
+          "texte": "Participation financière au repas des aînés votée."
+        },
+        {
+          "sujet": "agents",
+          "texte": "Protection sociale complémentaire des agents."
+        }
+      ]
+    },
+    {
+      "id": "doc-2024-03-26",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2024-03-26",
+      "titre": "Séance du 26/03/2024",
+      "source": "",
+      "themes": [
+        "Agents municipaux",
+        "Santé",
+        "École",
+        "Budget"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "agents",
+          "texte": "Création de postes pour les services techniques."
+        }
+      ]
+    },
+    {
+      "id": "doc-2024-04-09",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2024-04-09",
+      "titre": "Séance du 09/04/2024",
+      "source": "",
+      "themes": [
+        "Budget",
+        "Compte administratif"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2024-05-28",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2024-05-28",
+      "titre": "Séance du 28/05/2024",
+      "source": "",
+      "themes": [
+        "Environnement",
+        "École",
+        "Subventions",
+        "Énergie nucléaire"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    },
+    {
+      "id": "doc-2024-07-09",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2024-07-09",
+      "titre": "Séance du 09/07/2024",
+      "source": "",
+      "themes": [
+        "PLU",
+        "Énergies renouvelables",
+        "Carrière",
+        "Environnement"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "plu",
+          "texte": "Poursuite de la révision du PLU."
+        },
+        {
+          "sujet": "carriere",
+          "texte": "Opposition à l'extension de la carrière."
+        },
+        {
+          "sujet": "enr",
+          "texte": "Photovoltaïque sur le toit de l'école."
+        }
+      ]
+    },
+    {
+      "id": "presse-2024-08-15-0",
+      "categorie": "presse_et_autres_sources",
+      "nature": "article_presse",
+      "date": "2024-08-15",
+      "titre": "Extension de carrière : la commune d'Optevoz dit non",
+      "source": "Dauphiné Libéré (démo)",
+      "note": "Article de démonstration : daté, il se range automatiquement dans la frise.",
+      "occurrences": [
+        {
+          "sujet": "carriere",
+          "texte": ""
+        }
+      ]
+    },
+    {
+      "id": "doc-2024-10-01",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2024-10-01",
+      "titre": "Séance du 01/10/2024",
+      "source": "",
+      "themes": [
+        "Salle des fêtes",
+        "Logement social",
+        "Énergies renouvelables",
+        "Numérique scolaire"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "salle",
+          "texte": "Décisions sur les frais de chauffage de la salle des fêtes."
+        },
+        {
+          "sujet": "enr",
+          "texte": "Validation des zones ENR."
+        },
+        {
+          "sujet": "numerique",
+          "texte": "Validation d'une seconde candidature TNE."
+        }
+      ]
+    },
+    {
+      "id": "presse-2024-11-02-2",
+      "categorie": "presse_et_autres_sources",
+      "nature": "article_presse",
+      "date": "2024-11-02",
+      "titre": "Zones d'accélération des énergies renouvelables : le vote des communes",
+      "source": "France Bleu Isère (démo)",
+      "note": "Les articles enrichissent la frise au même titre que les délibérations.",
+      "occurrences": [
+        {
+          "sujet": "enr",
+          "texte": ""
+        }
+      ]
+    },
+    {
+      "id": "doc-2024-11-19",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2024-11-19",
+      "titre": "Séance du 19/11/2024",
+      "source": "",
+      "themes": [
+        "Agents municipaux",
+        "Téléalarme",
+        "École",
+        "Subventions"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "social",
+          "texte": "Renouvellement téléalarme (CCAS de Bourgoin-Jallieu) ; subvention centre de soins Les Lauzes."
+        },
+        {
+          "sujet": "agents",
+          "texte": "Retraite complémentaire : 15 €/agent/mois."
+        }
+      ]
+    },
+    {
+      "id": "doc-2025-02-18",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2025-02-18",
+      "titre": "Séance du 18/02/2025",
+      "source": "",
+      "themes": [
+        "Voirie",
+        "École",
+        "Solidarité",
+        "Jobs d'été"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": []
+    }
   ]
 }

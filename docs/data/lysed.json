@@ -4,6 +4,7 @@
   "mode_publication": "Délibérations du conseil communautaire",
   "source": "Site de la communauté de communes",
   "note": "Aucune séance ni délibération communautaire collectée pour le moment.",
-  "seances": [],
-  "sujets": []
+  "version": 2,
+  "sujets": [],
+  "documents": []
 }

@@ -4,41 +4,74 @@
   "mode_publication": "Délibérations du conseil communautaire",
   "source": "Site de la communauté de communes",
   "note": "Les occurrences ci-dessous reprennent des délibérations déjà documentées dans les données du projet. Elles sont présentées ici dans l'espace propre au conseil communautaire.",
-  "seances": [
-    {
-      "date": "2022-12-15",
-      "themes": ["Énergies renouvelables", "Plan climat"]
-    },
-    {
-      "date": "2026-02-26",
-      "themes": ["Énergies renouvelables", "Urbanisme"],
-      "url": "https://www.balconsdudauphine.fr/app/uploads/2026/03/del036-2026annexe2contrat-engagement.pdf"
-    },
-    {
-      "date": "2026-12-17",
-      "themes": ["Délibérations communautaires"],
-      "url": "https://www.balconsdudauphine.fr/app/uploads/2026/12/Liste-des-deliberations.pdf"
-    }
-  ],
+  "version": 2,
   "sujets": [
     {
       "id": "cc-enr",
       "emoji": "☀️",
       "titre": "Énergies renouvelables et ancienne carrière de Morestel",
-      "desc": "Le cadre climatique puis le projet photovoltaïque porté par le conseil communautaire sur le territoire de Morestel.",
-      "events": [
+      "desc": "Le cadre climatique puis le projet photovoltaïque porté par le conseil communautaire sur le territoire de Morestel."
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-2022-12-15",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "autre",
+      "date": "2022-12-15",
+      "titre": "Conseil communautaire du 15/12/2022",
+      "source": "",
+      "themes": [
+        "Énergies renouvelables",
+        "Plan climat"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
         {
-          "date": "2022-12-15",
-          "org": "Conseil communautaire",
-          "text": "Délibération n°151-2022 : approbation du Plan Climat Air Énergie Territorial (PCAET), cadre des projets ENR du territoire."
-        },
-        {
-          "date": "2026-02-26",
-          "org": "Conseil communautaire",
-          "text": "Délibération n°036-2026 : contrat d'engagement pour le développement, la construction et l'exploitation d'une centrale photovoltaïque sur l'ancienne carrière de Morestel.",
-          "url": "https://www.balconsdudauphine.fr/app/uploads/2026/03/del036-2026annexe2contrat-engagement.pdf"
+          "sujet": "cc-enr",
+          "texte": "Délibération n°151-2022 : approbation du Plan Climat Air Énergie Territorial (PCAET), cadre des projets ENR du territoire.",
+          "org": "Conseil communautaire"
         }
       ]
+    },
+    {
+      "id": "doc-2026-02-26",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2026-02-26",
+      "titre": "Conseil communautaire du 26/02/2026",
+      "source": "",
+      "themes": [
+        "Énergies renouvelables",
+        "Urbanisme"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [
+        {
+          "sujet": "cc-enr",
+          "texte": "Délibération n°036-2026 : contrat d'engagement pour le développement, la construction et l'exploitation d'une centrale photovoltaïque sur l'ancienne carrière de Morestel.",
+          "url": "https://www.balconsdudauphine.fr/app/uploads/2026/03/del036-2026annexe2contrat-engagement.pdf",
+          "org": "Conseil communautaire"
+        }
+      ],
+      "url": "https://www.balconsdudauphine.fr/app/uploads/2026/03/del036-2026annexe2contrat-engagement.pdf"
+    },
+    {
+      "id": "doc-2026-12-17",
+      "categorie": "comptes_rendus_officiels",
+      "nature": "pdf",
+      "date": "2026-12-17",
+      "titre": "Conseil communautaire du 17/12/2026",
+      "source": "",
+      "themes": [
+        "Délibérations communautaires"
+      ],
+      "note": "",
+      "afficher_dans_seances": true,
+      "occurrences": [],
+      "url": "https://www.balconsdudauphine.fr/app/uploads/2026/12/Liste-des-deliberations.pdf"
     }
   ]
 }

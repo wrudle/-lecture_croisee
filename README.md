@@ -10,69 +10,113 @@ séance par séance ; ce site propose l'autre lecture, par sujet, à travers le 
 
 ## Structure du dépôt
 ```
-data/                ← les données (la source de vérité)
+data/                ← les données, source de vérité
   territoires.json   liste des intercos et communes
-  optevoz.json       1 commune = 1 fichier (séances + sujets)
+  config.json        paramètres facultatifs du dépôt
+  optevoz.json       modèle unifié : métadonnées + sujets + documents
   morestel.json
-  ccbd.json        données propres au conseil communautaire CCBD
-  lysed.json       données propres au conseil communautaire LYSED
-  presse.json        articles de presse rattachés aux sujets
-  config.json        "repo": "utilisateur/depot" (active le bouton d'édition GitHub)
+  ccbd.json
+  lysed.json
 outils/
-  generer.py         le générateur (python3, aucune dépendance)
-  accueil.html       gabarit de l'accueil et source des styles communs
-  editeur.html       gabarit de la page unique Contribuer (guide + formulaire JSON)
-docs/                ← site généré ET publié par GitHub Pages (ne pas éditer à la main)
-  index.html         accueil à rails, généré depuis outils/accueil.html
-  territoires.html   annuaire de toutes les collectivités
-  contribuer.html    guide de contribution et éditeur JSON réunis
-  docs/pdf/<commune>/   les PDF archivés (préservés par la régénération)
+  generer.py         générateur Python sans dépendance
+  editeur.html       gabarit du formulaire unique
+  accueil.html       gabarit de l'accueil et styles communs
+  composants.css     styles des pages générées
+  README.md          source de ce document
+docs/                ← site généré et publié par GitHub Pages, ne pas éditer à la main
+  pdf/<collectivité>/    comptes rendus officiels locaux
+  presse/<collectivité>/ articles, images, audio, vidéo et autres sources locales
 ```
 
-## Déployer sur GitHub Pages
-1. Créez un dépôt et poussez ce contenu (interface web ou GitHub Desktop).
-2. Settings → Pages → Source : branche `main`, dossier `/docs`.
-3. Le site est servi sur `https://<user>.github.io/<repo>/`.
-4. Renseignez `data/config.json` (`"repo": "utilisateur/depot"`) pour activer le bouton
-   « Coller dans presse.json sur GitHub », puis régénérez.
+Les versions antérieures à l'unification sont conservées hors publication dans
+`outils/archives-avant-unification-2027-01-02/`.
 
-## Ajouter un compte rendu (le cycle en 4 temps)
-1. **Dépôt du PDF** (manuel) : `docs/pdf/<commune>/AAAA-MM-JJ.pdf`
-   (plusieurs PDF pour une même date : `AAAA-MM-JJ a.pdf` / `… b.pdf`).
-2. **Extraction & étiquetage** (assisté par IA) : date, numéro, sujets pris dans le lexique existant.
-3. **Validation** (humaine) : corrigez `data/<commune>.json` si besoin.
-4. **Régénération** (automatique) : `python3 outils/generer.py` → tout le site se reconstruit.
-   Les pages ne s'éditent jamais à la main ; les PDF déjà déposés ne sont jamais effacés.
+## Modèle unifié, version 2
 
-Voir `docs/contribuer.html` : le guide et l'éditeur JSON sont réunis sur cette page.
-Les anciennes adresses `docs/editeur.html` et `docs/docs/contribuer.html` redirigent vers elle.
+Chaque collectivité possède **un seul fichier JSON** contenant ses métadonnées, ses sujets et tous
+ses documents. Il n'y a plus de `presse.json` séparé.
 
-## Ajouter un article de presse
-Chaque page sujet embarque un formulaire qui génère la ligne JSON prête à coller dans
-`data/presse.json` ; le bouton GitHub (si `config.json` renseigné) ouvre l'édition dans le navigateur.
-L'article se range automatiquement dans la frise du sujet, à sa date.
+```json
+{
+  "version": 2,
+  "nom": "CC Les Balcons du Dauphiné",
+  "type": "intercommunalité",
+  "epci": "ccbd",
+  "sujets": [
+    {"id": "cc-eau-climat", "emoji": "💧", "titre": "Eau et climat", "desc": "…"}
+  ],
+  "documents": [
+    {
+      "id": "article-eau-climat-2026-09-26",
+      "categorie": "presse_et_autres_sources",
+      "nature": "article_presse",
+      "date": "2026-09-26",
+      "date_evenement": "2026-09-24",
+      "titre": "Signature d'un contrat Eau et Climat",
+      "source": "Média à préciser",
+      "url": "https://…",
+      "fichiers": ["2026-09-26.pdf"],
+      "occurrences": [
+        {"sujet": "cc-eau-climat", "texte": "…"}
+      ]
+    }
+  ]
+}
+```
 
-## Intégrer une nouvelle commune
-Chaque commune du territoire a déjà sa page (statut « à alimenter »). Créez `data/<commune>.json`
-sur le modèle d'`optevoz.json` (comptes rendus intégraux) ou `morestel.json` (délibérations
-individuelles), puis régénérez : la page se remplit seule.
+### Deux catégories seulement
 
-## Alimenter une intercommunalité
-Les intercommunalités sont des collectivités à part entière. Leurs séances, sujets et événements
-sont saisis dans `data/ccbd.json` ou `data/lysed.json`, et leurs PDF dans `docs/pdf/ccbd/` ou
-`docs/pdf/lysed/`. La liste des communes membres reste accessible dans un second niveau de page.
+- `comptes_rendus_officiels` : séances, délibérations et procès-verbaux.
+- `presse_et_autres_sources` : articles, interviews audio, images, vidéos et autres sources.
 
-## Stockage
-- **Site** (HTML + JSON) : quelques centaines de Ko.
-- **PDF** : les PDF d'Optevoz (48 Mo, 51 fichiers 2018-2025) sont archivés dans `docs/pdf/optevoz/`
-  et servis par le site. Limite GitHub Pages : 1 Go publiés, 100 Go/mois de bande passante —
-  de la marge pour d'autres communes ; au-delà, on passe au lien vers la source officielle
-  (modèle appliqué à Morestel, dont chaque délibération renvoie à mairie.morestel.fr ou Pappers).
+La `nature` précise le document : `pdf`, `page_web`, `article_presse`, `interview_audio`, `image`,
+`video` ou `autre`. Elle ne crée pas une catégorie supplémentaire.
 
-## Données actuelles
-- Optevoz : 50 séances (2018-2025), 11 sujets, 51 PDF archivés (dont deux pour le conseil du
-  06/10/2020). Contenu issu des résumés d'indexation, à consolider par lecture du texte intégral.
-- Morestel : 6 conseils (2019-2025) + 2 délibérations du conseil communautaire (2022, 2026),
-  dont la centrale photovoltaïque sur l'ancienne carrière. Sources : mairie.morestel.fr,
-  balconsdudauphine.fr, Pappers.
-- Presse : 4 articles de démonstration montrant le classement automatique par date.
+### Documents et occurrences
+
+- `date` est la date du document ou de la séance.
+- `date_evenement` est facultative lorsqu'elle diffère, par exemple une signature avant la publication
+  de l'article. La frise utilise la date de l'événement et affiche aussi la date du document.
+- `occurrences` relie le document à un ou plusieurs sujets. Le texte, l'URL et la mention
+  `org` peuvent être propres à chaque occurrence.
+- Les comptes rendus officiels peuvent avoir `themes` et `afficher_dans_seances`.
+- `fichiers` contient les noms locaux explicites. S'il est absent ou vide, le générateur recherche
+  les fichiers dont le nom commence par la date du document.
+
+## Ajouter ou modifier un document
+
+1. Déposez le fichier dans `docs/pdf/<collectivité>/` ou `docs/presse/<collectivité>/`.
+   Commencez son nom par `AAAA-MM-JJ`. Pour plusieurs fichiers à la même date, utilisez des suffixes
+   comme `AAAA-MM-JJ a.pdf` et `AAAA-MM-JJ b.pdf`.
+2. Ouvrez `docs/contribuer.html#editeur` et choisissez la collectivité.
+3. Choisissez la catégorie et la nature, remplissez les dates et les sources. Créez un nouveau sujet
+   directement dans le formulaire si nécessaire, puis cochez les sujets concernés.
+4. Cliquez sur **Enregistrer le document dans le JSON**, puis sur **Télécharger le fichier**.
+5. Remplacez le fichier correspondant dans `data/`.
+6. Depuis la racine du dépôt, lancez :
+
+```
+py outils\generer.py
+```
+
+Le formulaire fonctionne entièrement dans le navigateur. Les champs JSON non reconnus sont conservés
+lors d'un import et d'une modification. Vérifiez les droits de reproduction avant de publier une copie
+intégrale d'un article, d'une image ou d'une interview.
+
+## Régénération et déploiement
+
+Le générateur reconstruit les pages HTML, copie les JSON dans `docs/data/` et préserve toujours
+`docs/pdf/` et `docs/presse/`. Il valide les catégories, les dates, les identifiants et les liens entre
+documents et sujets.
+
+Pour GitHub Pages : **Settings → Pages → Source : branche `main`, dossier `/docs`**. Committez et
+poussez avec GitHub Desktop ou Git. Une modification locale n'est pas publiée tant qu'elle n'est pas
+poussée.
+
+## Données actuelles après migration
+
+- 4 collectivités documentées : Optevoz, Morestel, CCBD et LYSED.
+- 19 sujets et 66 documents : 62 comptes rendus officiels et 4 autres sources.
+- 82 occurrences rattachées à des sujets.
+- Les séances, événements, URL et articles de l'ancien modèle ont été comparés champ par champ avec
+  le modèle unifié avant activation.
