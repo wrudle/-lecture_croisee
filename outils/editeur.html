@@ -281,18 +281,54 @@ function edRendreListeDocuments(){
   });
   select.innerHTML=html;select.value=indexDocument>=0?String(indexDocument):"";
 }
+function dateFr(d){if(!dateOk(d))return d||"sans date";var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0];}
 function edRendreSujets(){
   var conteneur=document.getElementById("d-sujets-liste"),html="";
   if(!etat.sujets.length)html='<p class="ed-aide">Aucun sujet pour cette collectivité. Créez-en un dans l’encadré ci-dessous.</p>';
   etat.sujets.forEach(function(sujet,i){
-    var occ=occurrencePour(sujet.id),checked=!!occ;
-    html+='<div class="ed-sujet-occurrence"><label class="ed-sujet-tete"><input type="checkbox" onchange="edBasculerOccurrence('+i+',this.checked)" '+(checked?"checked":"")+'> '+echapper(sujet.emoji||"📌")+" "+echapper(sujet.titre)+" <small>("+echapper(sujet.id)+")</small></label>";
+    var occ=occurrencePour(sujet.id),checked=!!occ,emoji=sujet.emoji?echapper(sujet.emoji)+" ":"";
+    html+='<div class="ed-sujet-occurrence"><div class="ed-sujet-tete"><label class="ed-sujet-case"><input type="checkbox" onchange="edBasculerOccurrence('+i+',this.checked)" '+(checked?"checked":"")+'> '+emoji+"<span>"+echapper(sujet.titre)+" <small>("+echapper(sujet.id)+")</small></span></label>";
+    html+='<label class="ed-emoji-champ">Émoticône <input value="'+echapper(sujet.emoji||"")+'" maxlength="32" placeholder="Aucune" aria-label="Émoticône du sujet '+echapper(sujet.titre)+'" onchange="edModifierEmojiSujet('+i+',this.value)"></label></div>';
     html+='<div class="ed-sujet-champs'+(checked?"":" ed-cache")+'" id="ed-occ-champs-'+i+'">';
     html+='<div><label>Texte de l’occurrence</label><input value="'+echapper(occ?occ.texte||"":"") +'" oninput="edModifierOccurrence('+i+',\'texte\',this.value)" placeholder="Ce qui est dit ou montré pour ce sujet"></div>';
     html+='<div><label>URL propre à cette occurrence</label><input value="'+echapper(occ?occ.url||"":"") +'" oninput="edModifierOccurrence('+i+',\'url\',this.value)" placeholder="Facultatif"></div>';
     html+='</div><label class="ed-case'+(checked?"":" ed-cache")+'" id="ed-occ-org-'+i+'" style="margin:.45rem 0 0 1.5rem"><input type="checkbox" '+(occ&&occ.org?"checked":"")+' onchange="edModifierOccurrence('+i+',\'org\',this.checked?\'Conseil communautaire\':\'\')"> Conseil communautaire</label></div>';
   });
   conteneur.innerHTML=html;
+}
+function edRendreInventaire(){
+  var conteneur=document.getElementById("ed-inventaire-liste");if(!conteneur)return;
+  var resume=document.getElementById("ed-inventaire-resume"),html="",total=0;
+  etat.sujets.forEach(function(sujet){
+    var occurrences=[];
+    etat.documents.forEach(function(doc){
+      (doc.occurrences||[]).forEach(function(occ){if(occ.sujet===sujet.id)occurrences.push({doc:doc,occ:occ});});
+    });
+    total+=occurrences.length;
+    var emoji=sujet.emoji?echapper(sujet.emoji)+" ":"";
+    html+='<section class="ed-inventaire-sujet"><h5>'+emoji+echapper(sujet.titre)+' <small>('+echapper(sujet.id)+' · '+occurrences.length+' occurrence'+(occurrences.length>1?"s":"")+')</small></h5>';
+    if(!occurrences.length)html+='<p class="ed-aide">Aucune occurrence enregistrée.</p>';
+    else{
+      html+='<ul>';
+      occurrences.forEach(function(item){
+        var doc=item.doc,occ=item.occ,date=dateFr(doc.date_evenement||doc.date),nature=NATURES[doc.nature]||NATURES.autre;
+        var categorie=estOfficiel(doc)?"Compte rendu officiel":"Presse et autres sources";
+        var texte=String(occ.texte||"").trim()||"Texte non renseigné";
+        html+='<li><strong>'+echapper(date)+'</strong> · '+echapper(doc.titre||doc.id||"Document sans titre")+'<br><small>'+echapper(categorie+" · "+nature)+(occ.org?" · "+echapper(occ.org):"")+'</small><br>'+echapper(texte)+(occ.url?'<br><small>URL propre : '+echapper(occ.url)+'</small>':"")+'</li>';
+      });
+      html+='</ul>';
+    }
+    html+='</section>';
+  });
+  if(!etat.sujets.length)html='<p class="ed-aide">Aucun sujet enregistré pour cette collectivité.</p>';
+  conteneur.innerHTML=html;
+  resume.textContent=etat.sujets.length+' sujet'+(etat.sujets.length>1?"s":"")+' · '+total+' occurrence'+(total>1?"s":"");
+}
+function edModifierEmojiSujet(i,v){
+  var sujet=etat.sujets[i];if(!sujet)return;
+  var emoji=String(v||"").trim();if(emoji)sujet.emoji=emoji;else delete sujet.emoji;
+  formulaireModifie=true;notification="Émoticône du sujet « "+sujet.titre+" » modifiée dans le JSON.";
+  edRendreSujets();edRendreInventaire();edMaj();
 }
 function edRendreTout(){edRendreIdentite();edRendreDocument();}
 
@@ -319,12 +355,13 @@ function edAjoutSujet(){
   if(!titre||!id){etatSujet.className="ed-aide ed-ko";etatSujet.textContent="Le titre et l’identifiant sont obligatoires.";return;}
   if(/\s/.test(id)){etatSujet.className="ed-aide ed-ko";etatSujet.textContent="L’identifiant ne doit pas contenir d’espace.";return;}
   if(etat.sujets.some(function(s){return s.id===id;})){etatSujet.className="ed-aide ed-ko";etatSujet.textContent="Cet identifiant existe déjà.";return;}
-  etat.sujets.push({id:id,emoji:val("n-emoji")||"📌",titre:titre,desc:val("n-desc")});
+  var sujet={id:id,titre:titre,desc:val("n-desc")},emoji=val("n-emoji");if(emoji)sujet.emoji=emoji;
+  etat.sujets.push(sujet);
   documentCourant.occurrences.push({sujet:id,texte:"",_original:null});
-  ["n-titre","n-id","n-desc"].forEach(function(x){document.getElementById(x).value="";});
-  document.getElementById("n-emoji").value="📌";identifiantSujetManuel=false;
+  ["n-titre","n-id","n-desc","n-emoji"].forEach(function(x){document.getElementById(x).value="";});
+  identifiantSujetManuel=false;
   etatSujet.className="ed-aide ed-ok";etatSujet.textContent="Sujet « "+titre+" » ajouté et coché.";
-  formulaireModifie=true;documentModifie=true;notification="";edRendreSujets();edMaj();
+  formulaireModifie=true;documentModifie=true;notification="";edRendreSujets();edRendreInventaire();edMaj();
 }
 
 function edLireDocument(){
